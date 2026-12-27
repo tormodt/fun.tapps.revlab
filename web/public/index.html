@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1116" />
+  <title>Firing Order — Live C++ Engine Sound Simulator in WebAssembly</title>
+  <meta name="description" content="25 physically simulated engines running live at 96 kHz in your browser via WebAssembly + AudioWorklet. Zero audio samples." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="cockpit-body">
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-dot"></span>FIRING ORDER</a>
+    <nav class="nav-links">
+      <a class="active" href="./">Play</a>
+      <a href="info.html">Architecture &amp; Credits</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/tormodt/fun.tapps.firingorder" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="cockpit-shell">
+    <aside class="garage-sidebar">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:15px;">Engine Garage</strong>
+        <span id="sidebarModeTag" style="font-family:var(--mono);font-size:10px;color:var(--cyan);">HQ 96kHz</span>
+      </div>
+      <input id="sidebarSearch" class="search-input" type="search" placeholder="Search 25 engines…" />
+      <div id="sidebarList" class="engine-list"></div>
+    </aside>
+
+    <section class="cockpit-main">
+      <div class="engine-bar">
+        <button id="prevBtn" class="icon-btn" title="Previous engine (←)">‹</button>
+        <button id="engineTitleBtn" class="engine-title-btn" title="Choose engine">
+          <div id="engineName" class="engine-title">1. Muscle V8</div>
+          <div id="engineBlurb" class="engine-sub">6.2 L cross-plane, X-pipe, street mufflers</div>
+        </button>
+        <button id="nextBtn" class="icon-btn" title="Next engine (→)">›</button>
+        <button id="openGarageBtn" class="icon-btn accent open-garage-btn" title="Engine list">☰</button>
+        <button id="recBtn" class="icon-btn" title="Record WAV (R)">●</button>
+      </div>
+
+      <div class="cluster">
+        <div class="cluster-top">
+          <div>
+            <div><span id="rpmVal" class="big-num">    0</span><span class="unit">RPM</span></div>
+            <span id="stateBadge" class="badge warn">OFF</span>
+          </div>
+          <div id="gearBox" class="gear-box">
+            <div class="gear-label">GEAR</div>
+            <div id="gearVal" class="gear-val">N</div>
+          </div>
+          <div style="text-align:right;">
+            <div><span id="kmhVal" class="big-num">  0</span><span class="unit">km/h</span></div>
+            <div id="cpuLine" class="cpu-line">CPU 0%</div>
+          </div>
+        </div>
+
+        <div id="rpmBar" class="rpm-bar"></div>
+
+        <div class="g-row">
+          <span id="gVal" class="g-val">+0.00 g</span>
+          <div class="g-track">
+            <div id="gFill" class="g-fill"></div>
+            <div id="gPeakPos" class="g-peak" style="display:none;"></div>
+            <div id="gPeakNeg" class="g-peak" style="display:none;"></div>
+            <div class="g-mid"></div>
+          </div>
+          <span id="gPk" class="g-pk">PK 0.00</span>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric"><div class="metric-lbl">POWER</div><div id="kwVal" class="metric-val">0 kW</div></div>
+          <div class="metric"><div class="metric-lbl">TORQUE</div><div id="nmVal" class="metric-val">0 Nm</div></div>
+          <div class="metric"><div id="pressLbl" class="metric-lbl">MAP</div><div id="pressVal" class="metric-val">1.01 bar</div></div>
+          <div class="metric"><div class="metric-lbl">GAS</div><div id="gasVal" class="metric-val">0%</div></div>
+          <div class="metric"><div class="metric-lbl">BRAKE</div><div id="brkVal" class="metric-val">0%</div></div>
+        </div>
+
+        <div id="eventStrip" class="event-strip"></div>
+      </div>
+
+      <div class="controls">
+        <button id="ignBtn" class="chip"><span class="dot"></span><span id="ignLbl">START</span></button>
+        <button id="coldBtn" class="chip"><span class="dot"></span>COLD START</button>
+        <button id="autoBtn" class="chip"><span class="dot"></span>AUTO DRIVE</button>
+        <button id="gbxBtn" class="chip active-cyan"><span class="dot"></span>AUTO GBX</button>
+        <button id="tcBtn" class="chip active-green"><span class="dot"></span>TC ON</button>
+        <button id="ecoBtn" class="chip"><span class="dot"></span>HQ 96k</button>
+        <button id="micBtn" class="chip"><span class="dot"></span>OUTSIDE</button>
+      </div>
+
+      <div class="vol-row">
+        <span style="font-size:13px;color:var(--text-sec);">🔊</span>
+        <input id="volSlider" type="range" min="0" max="1.5" step="0.05" value="0.85" />
+        <span id="volVal" class="vol-lbl">85%</span>
+      </div>
+
+      <div class="pedal-section">
+        <div class="hold-row">
+          <span id="holdLbl" class="hold-lbl">HOLD 0%</span>
+          <input id="holdSlider" type="range" min="0" max="1" step="0.01" value="0" />
+          <button id="blipBtn" class="blip-btn">BLIP</button>
+        </div>
+
+        <div id="pedalsGrid" class="pedals">
+          <div id="shifterCol" class="shifter">
+            <button id="shiftUpBtn" class="shift-btn"><span class="sym">+</span><span class="sub">UP</span></button>
+            <button id="shiftNBtn" class="shift-btn neutral"><span class="sym">N</span><span class="sub">NEUTRAL</span></button>
+            <button id="shiftDnBtn" class="shift-btn"><span class="sym">−</span><span class="sub">DOWN</span></button>
+          </div>
+          <div id="clutchPedal" class="pedal clutch">
+            <div class="pedal-fill"></div>
+            <div class="pedal-grooves"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="pedal-pct">0%</div>
+            <div class="pedal-name">CLUTCH</div>
+          </div>
+          <div id="brakePedal" class="pedal brake">
+            <div class="pedal-fill"></div>
+            <div class="pedal-grooves"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="pedal-pct">0%</div>
+            <div class="pedal-name">BRAKE</div>
+          </div>
+          <div id="gasPedal" class="pedal gas">
+            <div class="pedal-fill"></div>
+            <div class="pedal-grooves"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="pedal-pct">0%</div>
+            <div class="pedal-name">GAS</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="banner" class="banner"></div>
+
+  <div id="garageModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong style="font-size:17px;">Engine Garage (25)</strong>
+        <button id="closeGarageBtn" class="icon-btn">✕</button>
+      </div>
+      <input id="modalSearch" class="search-input" type="search" placeholder="Search 25 engines…" />
+      <div id="modalList" class="engine-list"></div>
+    </div>
+  </div>
+
+  <div id="startOverlay" class="start-overlay">
+    <div class="start-card">
+      <h1>FIRING ORDER</h1>
+      <p>25 physically simulated engines running live in your browser via <strong>WebAssembly + AudioWorklet</strong>. Zero audio samples.</p>
+      <button id="startAudioBtn" class="start-btn">Start Engine Audio</button>
+      <div class="start-meta">
+        Multi-touch pedals supported (Brake + Gas = Launch Control).<br />
+        Original simulation by <a href="https://github.com/Meenic/firing-order" target="_blank" rel="noopener">Meenic/firing-order</a> (MIT).<br />
+        <a href="info.html">How it works on every platform →</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
