@@ -1,0 +1,112 @@
+name: android-release
+
+on:
+  push:
+    tags: ["android-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android NDK and CMake
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Check signing and Google Play secrets
+        id: secrets_check
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "has_release_keystore=true" >> "$GITHUB_OUTPUT"
+            echo "Using shared release/upload keystore from GitHub Secrets."
+          else
+            echo "has_release_keystore=false" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_BASE64 not set; using persistent dev-sideload.keystore fallback (never uploaded to Play)."
+          fi
+
+          if [ -n "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "has_play_json=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_play_json=false" >> "$GITHUB_OUTPUT"
+            echo "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON not set; skipping Google Play Closed Alpha upload."
+          fi
+
+      - name: Build and test Android Mobile and Automotive APKs/AABs
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew testMobileDebugUnitTest \
+            assembleMobileRelease bundleMobileRelease \
+            assembleAutomotiveRelease bundleAutomotiveRelease
+
+      - name: Verify APK signing certificates
+        run: |
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          if [ ! -x "$APKSIGNER" ]; then
+            APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          fi
+          echo "=== Mobile APK ==="
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/mobile/release/app-mobile-release.apk
+          echo "=== Automotive APK ==="
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/automotive/release/app-automotive-release.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firing-order-android
+          path: |
+            android/app/build/outputs/apk/mobile/release/app-mobile-release.apk
+            android/app/build/outputs/bundle/mobileRelease/app-mobile-release.aab
+            android/app/build/outputs/apk/automotive/release/app-automotive-release.apk
+            android/app/build/outputs/bundle/automotiveRelease/app-automotive-release.aab
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          cp android/app/build/outputs/apk/mobile/release/app-mobile-release.apk "firing-order-android-${TAG}.apk"
+          cp android/app/build/outputs/bundle/mobileRelease/app-mobile-release.aab "firing-order-android-${TAG}.aab"
+          cp android/app/build/outputs/apk/automotive/release/app-automotive-release.apk "firing-order-automotive-${TAG}.apk"
+          cp android/app/build/outputs/bundle/automotiveRelease/app-automotive-release.aab "firing-order-automotive-${TAG}.aab"
+          gh release create "$TAG" \
+            "firing-order-android-${TAG}.apk" \
+            "firing-order-android-${TAG}.aab" \
+            "firing-order-automotive-${TAG}.apk" \
+            "firing-order-automotive-${TAG}.aab" \
+            --repo "${{ github.repository }}" \
+            --title "Firing Order ${TAG} (Mobile + Automotive)" \
+            --notes "Native Android phone, tablet & Android Automotive OS builds running the live 96 kHz C++ Firing Order engine simulation via NDK + AAudio. Includes Car Speed mode (AAOS CarPropertyManager PERF_VEHICLE_SPEED with GPS fallback) and AAOS MediaBrowserService for steering-wheel engine switching while driving."
+
+      - name: Publish Mobile to Google Play Closed Alpha
+        if: startsWith(github.ref, 'refs/tags/android-v') && steps.secrets_check.outputs.has_release_keystore == 'true' && steps.secrets_check.outputs.has_play_json == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: fun.tapps.firingorder
+          releaseFiles: android/app/build/outputs/bundle/mobileRelease/app-mobile-release.aab
+          track: alpha
+          status: draft
+          inAppUpdatePriority: 0
