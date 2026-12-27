@@ -26,12 +26,16 @@ jobs:
           "$SDKM" "ndk;27.2.12479018" "cmake;3.22.1"
 
       - name: Decode release keystore from Secrets (if configured)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "Using release keystore from GitHub Secrets."
+          else
+            echo "ANDROID_KEYSTORE_BASE64 not set; using persistent dev-sideload.keystore fallback."
+          fi
 
       - name: Build and test Android APK
         working-directory: android
