@@ -23,18 +23,23 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
+
+data class TelemetryUiState(
+    val telemetry: TelemetrySnapshot = TelemetrySnapshot(),
+    val peakPosG: Double = 0.0,
+    val peakNegG: Double = 0.0,
+)
 
 data class FiringOrderUiState(
     val engines: List<EngineMetadata> = emptyList(),
     val selectedEngineIndex: Int = 0,
-    val telemetry: TelemetrySnapshot = TelemetrySnapshot(),
-    val peakPosG: Double = 0.0,
-    val peakNegG: Double = 0.0,
     val autoDrive: Boolean = false,
     val autoGearbox: Boolean = true,
     val tractionControl: Boolean = true,
     val mic: Int = 0, // 0 Outside, 1 Engine bay, 2 Cabin
     val volume: Float = 0.85f,
+    val ecoMode: Boolean = false,
     val latchedThrottle: Float = 0f,
     val touchGas: Float = 0f,
     val touchBrake: Float = 0f,
@@ -77,6 +82,9 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
     private val _uiState = MutableStateFlow(FiringOrderUiState())
     val uiState: StateFlow<FiringOrderUiState> = _uiState.asStateFlow()
 
+    private val _telemetryState = MutableStateFlow(TelemetryUiState())
+    val telemetryState: StateFlow<TelemetryUiState> = _telemetryState.asStateFlow()
+
     private val _shareRecordingEvent = MutableSharedFlow<File>(extraBufferCapacity = 1)
     val shareRecordingEvent: SharedFlow<File> = _shareRecordingEvent.asSharedFlow()
 
@@ -107,6 +115,7 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
                 tractionControl = true,
                 mic = 0,
                 volume = 0.85f,
+                ecoMode = false,
             )
         }
         startTelemetryLoop()
@@ -167,26 +176,42 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
                     peakNegG = snap.g
                     peakNegTimeMs = now
                 } else if (now - peakNegTimeMs > 1500L) {
-                    peakNegG = kotlin.math.min(snap.g, peakNegG * 0.94)
+                    peakNegG = min(snap.g, peakNegG * 0.94)
                 }
                 if (abs(peakPosG) < 0.01) peakPosG = 0.0
                 if (abs(peakNegG) < 0.01) peakNegG = 0.0
 
-                val banner = if (now < bannerUntilMs) state.bannerMessage else null
-                _uiState.update {
-                    it.copy(
-                        telemetry = snap,
-                        peakPosG = peakPosG,
-                        peakNegG = peakNegG,
-                        isBlipping = blipping,
-                        touchGas = gas.toFloat(),
-                        touchBrake = brake.toFloat(),
-                        touchClutch = clutch.toFloat(),
-                        isRecording = snap.recording,
-                        bannerMessage = banner,
-                    )
+                // Emit hot telemetry only on its own StateFlow so pedals/lists do not recompose.
+                _telemetryState.value = TelemetryUiState(
+                    telemetry = snap,
+                    peakPosG = peakPosG,
+                    peakNegG = peakNegG,
+                )
+
+                // Update uiState only when a non-telemetry UI property actually changed.
+                val nextBanner = if (now < bannerUntilMs) state.bannerMessage else null
+                val gasF = gas.toFloat()
+                val brakeF = brake.toFloat()
+                val clutchF = clutch.toFloat()
+                if (state.isBlipping != blipping ||
+                    state.touchGas != gasF ||
+                    state.touchBrake != brakeF ||
+                    state.touchClutch != clutchF ||
+                    state.isRecording != snap.recording ||
+                    state.bannerMessage != nextBanner
+                ) {
+                    _uiState.update {
+                        it.copy(
+                            isBlipping = blipping,
+                            touchGas = gasF,
+                            touchBrake = brakeF,
+                            touchClutch = clutchF,
+                            isRecording = snap.recording,
+                            bannerMessage = nextBanner,
+                        )
+                    }
                 }
-                delay(25L) // ~40 Hz smooth instrumentation update
+                delay(40L) // ~25 Hz smooth instrumentation with minimal main-thread churn
             }
         }
     }
@@ -202,8 +227,6 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
             it.copy(
                 selectedEngineIndex = wrapped,
                 latchedThrottle = 0f,
-                peakPosG = 0.0,
-                peakNegG = 0.0,
             )
         }
     }
@@ -211,6 +234,16 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
     fun nextEngine() = selectEngine(_uiState.value.selectedEngineIndex + 1)
 
     fun prevEngine() = selectEngine(_uiState.value.selectedEngineIndex - 1)
+
+    fun toggleEcoMode() {
+        val next = !_uiState.value.ecoMode
+        if (_uiState.value.isRecording) {
+            stopRecording(promptShare = false)
+        }
+        _uiState.update { it.copy(ecoMode = next) }
+        NativeEngineBridge.nativeSetEcoMode(next)
+        showBanner(if (next) "ECO 48 kHz simulation (lower CPU)" else "HQ 96 kHz simulation")
+    }
 
     fun setGasTouch(level: Float) {
         val clamped = level.coerceIn(0f, 1f)

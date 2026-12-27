@@ -158,11 +158,29 @@ fun InstrumentCluster(
                     )
                 }
                 val cpuPct = (telemetry.cpuLoad * 100.0).roundToInt()
-                Text(
-                    text = "CPU $cpuPct%",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (cpuPct > 85) FiringColors.Red else FiringColors.TextMuted,
-                )
+                val xruns = telemetry.xrunCount
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (telemetry.ecoMode) {
+                        Text(
+                            text = "ECO",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = FiringColors.Cyan,
+                        )
+                    }
+                    Text(
+                        text = if (xruns > 0) "CPU $cpuPct% · $xruns xrun" else "CPU $cpuPct%",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = when {
+                            cpuPct > 85 -> FiringColors.Red
+                            xruns > 0 -> FiringColors.Amber
+                            else -> FiringColors.TextMuted
+                        },
+                    )
+                }
             }
         }
 

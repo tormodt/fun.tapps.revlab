@@ -79,6 +79,8 @@ data class TelemetrySnapshot(
     val recording: Boolean = false,
     val engineIndex: Int = 0,
     val mic: Int = 0,
+    val xrunCount: Int = 0,
+    val ecoMode: Boolean = false,
 )
 
 object NativeEngineBridge {
@@ -87,7 +89,7 @@ object NativeEngineBridge {
     }
 
     private val doubleBuf = DoubleArray(14)
-    private val intBuf = IntArray(14)
+    private val intBuf = IntArray(16)
 
     external fun nativeInit()
     external fun nativeRelease()
@@ -96,6 +98,7 @@ object NativeEngineBridge {
     external fun nativeGetEngineCount(): Int
     external fun nativeGetEngineInfo(index: Int): String
     external fun nativeSelectEngine(index: Int)
+    external fun nativeSetEcoMode(enabled: Boolean)
     external fun nativeSetPedals(throttle: Double, brake: Double, clutch: Double)
     external fun nativeShift(dir: Int)
     external fun nativeToggleIgnition()
@@ -148,6 +151,8 @@ object NativeEngineBridge {
             recording = intBuf[11] != 0,
             engineIndex = intBuf[12],
             mic = intBuf[13],
+            xrunCount = intBuf[14],
+            ecoMode = intBuf[15] != 0,
         )
     }
 }

@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
                 FiringOrderScreen(
                     state = state,
+                    telemetryFlow = viewModel.telemetryState,
                     windowWidthClass = windowSizeClass.widthSizeClass,
                     viewModel = viewModel,
                 )

@@ -53,19 +53,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `fun`.tapps.firingorder.FiringOrderUiState
 import `fun`.tapps.firingorder.FiringOrderViewModel
 import `fun`.tapps.firingorder.PedalMixer
+import `fun`.tapps.firingorder.TelemetryUiState
+import `fun`.tapps.firingorder.audio.EngineMetadata
 import `fun`.tapps.firingorder.ui.components.EngineList
 import `fun`.tapps.firingorder.ui.components.InstrumentCluster
 import `fun`.tapps.firingorder.ui.components.PedalDeck
 import `fun`.tapps.firingorder.ui.theme.FiringColors
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FiringOrderScreen(
     state: FiringOrderUiState,
+    telemetryFlow: StateFlow<TelemetryUiState>,
     windowWidthClass: WindowWidthSizeClass,
     viewModel: FiringOrderViewModel,
 ) {
@@ -81,12 +86,14 @@ fun FiringOrderScreen(
             WindowWidthSizeClass.Expanded -> {
                 ExpandedCockpit(
                     state = state,
+                    telemetryFlow = telemetryFlow,
                     viewModel = viewModel,
                 )
             }
             WindowWidthSizeClass.Medium -> {
                 MediumCockpit(
                     state = state,
+                    telemetryFlow = telemetryFlow,
                     viewModel = viewModel,
                     onOpenGarage = { showEngineSheet = true },
                 )
@@ -94,6 +101,7 @@ fun FiringOrderScreen(
             else -> {
                 CompactCockpit(
                     state = state,
+                    telemetryFlow = telemetryFlow,
                     viewModel = viewModel,
                     onOpenGarage = { showEngineSheet = true },
                 )
@@ -146,10 +154,10 @@ fun FiringOrderScreen(
                     color = FiringColors.TextPrimary,
                 )
                 Spacer(Modifier.height(10.dp))
-                EngineList(
+                ScopedEngineList(
                     engines = state.engines,
                     selectedIndex = state.selectedEngineIndex,
-                    switching = state.telemetry.switchingEngine,
+                    telemetryFlow = telemetryFlow,
                     onSelect = {
                         viewModel.selectEngine(it)
                         showEngineSheet = false
@@ -162,8 +170,43 @@ fun FiringOrderScreen(
 }
 
 @Composable
+private fun ScopedInstrumentCluster(
+    engine: EngineMetadata?,
+    telemetryFlow: StateFlow<TelemetryUiState>,
+    compact: Boolean,
+) {
+    val tState by telemetryFlow.collectAsStateWithLifecycle()
+    InstrumentCluster(
+        engine = engine,
+        telemetry = tState.telemetry,
+        peakPosG = tState.peakPosG,
+        peakNegG = tState.peakNegG,
+        compact = compact,
+    )
+}
+
+@Composable
+private fun ScopedEngineList(
+    engines: List<EngineMetadata>,
+    selectedIndex: Int,
+    telemetryFlow: StateFlow<TelemetryUiState>,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tState by telemetryFlow.collectAsStateWithLifecycle()
+    EngineList(
+        engines = engines,
+        selectedIndex = selectedIndex,
+        switching = tState.telemetry.switchingEngine,
+        onSelect = onSelect,
+        modifier = modifier,
+    )
+}
+
+@Composable
 private fun ExpandedCockpit(
     state: FiringOrderUiState,
+    telemetryFlow: StateFlow<TelemetryUiState>,
     viewModel: FiringOrderViewModel,
 ) {
     Row(
@@ -193,16 +236,16 @@ private fun ExpandedCockpit(
                     color = FiringColors.TextPrimary,
                 )
                 Text(
-                    text = "LIVE 96kHz",
+                    text = if (state.ecoMode) "ECO 48kHz" else "LIVE 96kHz",
                     style = MaterialTheme.typography.labelSmall,
                     color = FiringColors.Cyan,
                 )
             }
             Spacer(Modifier.height(8.dp))
-            EngineList(
+            ScopedEngineList(
                 engines = state.engines,
                 selectedIndex = state.selectedEngineIndex,
-                switching = state.telemetry.switchingEngine,
+                telemetryFlow = telemetryFlow,
                 onSelect = viewModel::selectEngine,
                 modifier = Modifier.weight(1f),
             )
@@ -217,6 +260,7 @@ private fun ExpandedCockpit(
         ) {
             TopEngineBar(
                 state = state,
+                telemetryFlow = telemetryFlow,
                 showGarageButton = false,
                 onPrev = viewModel::prevEngine,
                 onNext = viewModel::nextEngine,
@@ -225,16 +269,15 @@ private fun ExpandedCockpit(
                 onShareLast = viewModel::shareLastRecording,
             )
 
-            InstrumentCluster(
+            ScopedInstrumentCluster(
                 engine = state.currentEngine,
-                telemetry = state.telemetry,
-                peakPosG = state.peakPosG,
-                peakNegG = state.peakNegG,
+                telemetryFlow = telemetryFlow,
                 compact = false,
             )
 
             ControlStrip(
                 state = state,
+                telemetryFlow = telemetryFlow,
                 viewModel = viewModel,
                 showInlineVolume = true,
             )
@@ -260,6 +303,7 @@ private fun ExpandedCockpit(
 @Composable
 private fun MediumCockpit(
     state: FiringOrderUiState,
+    telemetryFlow: StateFlow<TelemetryUiState>,
     viewModel: FiringOrderViewModel,
     onOpenGarage: () -> Unit,
 ) {
@@ -277,6 +321,7 @@ private fun MediumCockpit(
         ) {
             TopEngineBar(
                 state = state,
+                telemetryFlow = telemetryFlow,
                 showGarageButton = true,
                 onPrev = viewModel::prevEngine,
                 onNext = viewModel::nextEngine,
@@ -284,15 +329,14 @@ private fun MediumCockpit(
                 onToggleRecord = viewModel::toggleRecording,
                 onShareLast = viewModel::shareLastRecording,
             )
-            InstrumentCluster(
+            ScopedInstrumentCluster(
                 engine = state.currentEngine,
-                telemetry = state.telemetry,
-                peakPosG = state.peakPosG,
-                peakNegG = state.peakNegG,
+                telemetryFlow = telemetryFlow,
                 compact = true,
             )
             ControlStrip(
                 state = state,
+                telemetryFlow = telemetryFlow,
                 viewModel = viewModel,
                 showInlineVolume = false,
             )
@@ -324,6 +368,7 @@ private fun MediumCockpit(
 @Composable
 private fun CompactCockpit(
     state: FiringOrderUiState,
+    telemetryFlow: StateFlow<TelemetryUiState>,
     viewModel: FiringOrderViewModel,
     onOpenGarage: () -> Unit,
 ) {
@@ -335,6 +380,7 @@ private fun CompactCockpit(
     ) {
         TopEngineBar(
             state = state,
+            telemetryFlow = telemetryFlow,
             showGarageButton = true,
             onPrev = viewModel::prevEngine,
             onNext = viewModel::nextEngine,
@@ -343,16 +389,15 @@ private fun CompactCockpit(
             onShareLast = viewModel::shareLastRecording,
         )
 
-        InstrumentCluster(
+        ScopedInstrumentCluster(
             engine = state.currentEngine,
-            telemetry = state.telemetry,
-            peakPosG = state.peakPosG,
-            peakNegG = state.peakNegG,
+            telemetryFlow = telemetryFlow,
             compact = true,
         )
 
         ControlStrip(
             state = state,
+            telemetryFlow = telemetryFlow,
             viewModel = viewModel,
             showInlineVolume = false,
         )
@@ -382,6 +427,7 @@ private fun CompactCockpit(
 @Composable
 private fun TopEngineBar(
     state: FiringOrderUiState,
+    telemetryFlow: StateFlow<TelemetryUiState>,
     showGarageButton: Boolean,
     onPrev: () -> Unit,
     onNext: () -> Unit,
@@ -422,13 +468,7 @@ private fun TopEngineBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (state.telemetry.switchingEngine) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(13.dp),
-                        strokeWidth = 2.dp,
-                        color = FiringColors.Cyan,
-                    )
-                }
+                SwitchingSpinner(telemetryFlow = telemetryFlow)
             }
             Text(
                 text = engine?.blurb ?: "",
@@ -466,8 +506,44 @@ private fun TopEngineBar(
 }
 
 @Composable
+private fun SwitchingSpinner(telemetryFlow: StateFlow<TelemetryUiState>) {
+    val tState by telemetryFlow.collectAsStateWithLifecycle()
+    if (tState.telemetry.switchingEngine) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(13.dp),
+            strokeWidth = 2.dp,
+            color = FiringColors.Cyan,
+        )
+    }
+}
+
+@Composable
+private fun IgnitionChip(
+    telemetryFlow: StateFlow<TelemetryUiState>,
+    onClick: () -> Unit,
+) {
+    val tState by telemetryFlow.collectAsStateWithLifecycle()
+    val running = tState.telemetry.running
+    ToggleChip(
+        label = if (running) "IGN ON" else "START",
+        active = running,
+        activeColor = FiringColors.Green,
+        onClick = onClick,
+        leadingIcon = {
+            Icon(
+                Icons.Default.PowerSettingsNew,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp),
+                tint = if (running) FiringColors.Green else FiringColors.Amber,
+            )
+        },
+    )
+}
+
+@Composable
 private fun ControlStrip(
     state: FiringOrderUiState,
+    telemetryFlow: StateFlow<TelemetryUiState>,
     viewModel: FiringOrderViewModel,
     showInlineVolume: Boolean,
 ) {
@@ -479,19 +555,9 @@ private fun ControlStrip(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ToggleChip(
-            label = if (state.telemetry.running) "IGN ON" else "START",
-            active = state.telemetry.running,
-            activeColor = FiringColors.Green,
+        IgnitionChip(
+            telemetryFlow = telemetryFlow,
             onClick = viewModel::toggleIgnition,
-            leadingIcon = {
-                Icon(
-                    Icons.Default.PowerSettingsNew,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = if (state.telemetry.running) FiringColors.Green else FiringColors.Amber,
-                )
-            },
         )
         ToggleChip(
             label = "COLD START",
@@ -519,6 +585,12 @@ private fun ControlStrip(
                 onClick = viewModel::toggleTractionControl,
             )
         }
+        ToggleChip(
+            label = if (state.ecoMode) "ECO 48k" else "HQ 96k",
+            active = state.ecoMode,
+            activeColor = FiringColors.Cyan,
+            onClick = viewModel::toggleEcoMode,
+        )
         ToggleChip(
             label = PedalMixer.micLabel(state.mic).uppercase(),
             active = state.mic != 0,
