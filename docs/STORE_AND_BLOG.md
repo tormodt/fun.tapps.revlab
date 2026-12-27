@@ -55,7 +55,7 @@ Jeg har portet den fysikkbaserte motorsimulatoren **Firing Order** (opprinnelig 
 Ingen lydsamples, ingen tredjeparts lydbiblioteker: hver eneste motor (25 totalt, fra Muscle V8 og 1.9 TDI til Grand Prix V10 og Cosworth GMA V12) simuleres 96 000 ganger i sekundet i sanntid.
 
 - **Prøv rett i nettleseren (WebAssembly + AudioWorklet):** [firingorder.tapps.fun](https://firingorder.tapps.fun/)
-- **Slik fungerer det på hver plattform:** [firingorder.tapps.fun/info.html](https://firingorder.tapps.firingorder/info.html)
+- **Slik fungerer det på hver plattform:** [firingorder.tapps.fun/info.html](https://firingorder.tapps.fun/info.html)
 - **Android & Android Automotive OS (APK/AAB):** [GitHub Releases](https://github.com/tormodt/fun.tapps.firingorder/releases/tag/android-v0.1.4)
 - **Kildekode:** [tormodt/fun.tapps.firingorder](https://github.com/tormodt/fun.tapps.firingorder)
 
