@@ -48,7 +48,10 @@
 title: "Firing Order i nettleseren, på mobil og i bilen"
 date: 2026-12-27
 slug: firing-order-multiplattform
+image: "https://firingorder.tapps.fun/preview-camaro.jpg"
 ---
+
+![Svart 2010 Camaro RS/SS med ground effect](https://firingorder.tapps.fun/preview-camaro.jpg)
 
 Jeg har portet den fysikkbaserte motorsimulatoren **Firing Order** (opprinnelig laget av [Meenic](https://github.com/Meenic/firing-order) under MIT-lisens) til nettleser, Android, Android Automotive OS og iOS/iPadOS — med selve C++-kjernen helt urørt.
 
