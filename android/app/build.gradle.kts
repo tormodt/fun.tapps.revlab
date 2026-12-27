@@ -13,8 +13,8 @@ android {
         applicationId = "fun.tapps.firingorder"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -34,13 +34,49 @@ android {
         }
     }
 
+    signingConfigs {
+        // Persistent dev/sideload keystore tracked in repo so local & CI builds always share one cert.
+        create("devSideload") {
+            storeFile = rootProject.file("dev-sideload.keystore")
+            storePassword = "firingorder-dev"
+            keyAlias = "dev-sideload"
+            keyPassword = "firingorder-dev"
+        }
+
+        create("release") {
+            val ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+            val ksPass = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            val keyAliasEnv = System.getenv("ANDROID_KEY_ALIAS")
+            val keyPass = System.getenv("ANDROID_KEY_PASSWORD")
+            val hasSecretKeystore = !ksPath.isNullOrBlank() &&
+                !ksPass.isNullOrBlank() &&
+                !keyAliasEnv.isNullOrBlank() &&
+                !keyPass.isNullOrBlank() &&
+                file(ksPath).exists()
+
+            if (hasSecretKeystore) {
+                storeFile = file(ksPath!!)
+                storePassword = ksPass
+                keyAlias = keyAliasEnv
+                keyPassword = keyPass
+            } else {
+                // Fall back to the persistent dev-sideload keystore (never ephemeral ~/.android/debug.keystore).
+                storeFile = rootProject.file("dev-sideload.keystore")
+                storePassword = "firingorder-dev"
+                keyAlias = "dev-sideload"
+                keyPassword = "firingorder-dev"
+            }
+        }
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("devSideload")
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
