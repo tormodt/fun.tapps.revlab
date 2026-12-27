@@ -5,6 +5,8 @@
 - **Web App:** https://firingorder.tapps.fun/
 - **Architecture & Credits:** https://firingorder.tapps.fun/info.html
 - **Privacy Policy:** https://firingorder.tapps.fun/privacy.html
+- **Card Banner (`tapps.fun` 1024×500):** https://firingorder.tapps.fun/feature.png
+- **OG Preview (`1200×630`):** https://firingorder.tapps.fun/preview-camaro.jpg
 - **Support:** https://github.com/tormodt/fun.tapps.firingorder/issues
 
 ## Google Play Console (Closed Alpha — Phone/Tablet + Automotive)
