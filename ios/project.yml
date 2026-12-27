@@ -1,0 +1,61 @@
+name: FiringOrder
+options:
+  bundleIdPrefix: fun.tapps
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    CLANG_CXX_LANGUAGE_STANDARD: "c++17"
+    CLANG_CXX_LIBRARY: "libc++"
+    HEADER_SEARCH_PATHS:
+      - "$(SRCROOT)/.."
+      - "$(SRCROOT)/FiringOrder/Native"
+    OTHER_CPLUSPLUSFLAGS:
+      - "-O3"
+      - "-fno-math-errno"
+      - "-fno-trapping-math"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  FiringOrder:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: FiringOrder
+        excludes:
+          - "Native/Generated/**"
+    preBuildScripts:
+      - name: Generate ECO simulation source
+        script: |
+          bash "${SRCROOT}/scripts/gen_eco.sh"
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fun.tapps.firingorder
+        PRODUCT_NAME: FiringOrder
+        INFOPLIST_FILE: FiringOrder/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: FiringOrder/Native/FiringOrder-Bridging-Header.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: "NO"
+        GCC_OPTIMIZATION_LEVEL: "3"
+    dependencies:
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+
+  FiringOrderTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: FiringOrderTests
+    dependencies:
+      - target: FiringOrder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fun.tapps.firingorder.tests
+        GENERATE_INFOPLIST_FILE: "YES"

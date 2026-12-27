@@ -1,0 +1,7 @@
+FiringOrder.xcodeproj/
+FiringOrder/Native/Generated/
+build/
+DerivedData/
+*.ipa
+*.xcarchive
+.DS_Store
