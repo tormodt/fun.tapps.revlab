@@ -25,19 +25,30 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "ndk;27.2.12479018" "cmake;3.22.1"
 
-      - name: Decode release keystore from Secrets (if configured)
+      - name: Check signing and Google Play secrets
+        id: secrets_check
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
             echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-            echo "Using release keystore from GitHub Secrets."
+            echo "has_release_keystore=true" >> "$GITHUB_OUTPUT"
+            echo "Using shared release/upload keystore from GitHub Secrets."
           else
-            echo "ANDROID_KEYSTORE_BASE64 not set; using persistent dev-sideload.keystore fallback."
+            echo "has_release_keystore=false" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_BASE64 not set; using persistent dev-sideload.keystore fallback (never uploaded to Play)."
           fi
 
-      - name: Build and test Android APK
+          if [ -n "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "has_play_json=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_play_json=false" >> "$GITHUB_OUTPUT"
+            echo "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON not set; skipping Google Play Closed Alpha upload."
+          fi
+
+      - name: Build and test Android APK and AAB
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -45,7 +56,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleRelease
+          ./gradlew testDebugUnitTest assembleRelease bundleRelease
 
       - name: Verify APK signing certificate
         run: |
@@ -57,8 +68,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: firing-order-android-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          name: firing-order-android
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -68,8 +81,21 @@ jobs:
         run: |
           TAG="${{ github.ref_name }}"
           APK="firing-order-${TAG}.apk"
+          AAB="firing-order-${TAG}.aab"
           cp android/app/build/outputs/apk/release/app-release.apk "$APK"
-          gh release create "$TAG" "$APK" \
+          cp android/app/build/outputs/bundle/release/app-release.aab "$AAB"
+          gh release create "$TAG" "$APK" "$AAB" \
             --repo "${{ github.repository }}" \
             --title "Firing Order ${TAG}" \
-            --notes "Native Android phone & tablet app running the live 96 kHz C++ Firing Order engine simulation via NDK + AAudio (no samples, no third-party audio libraries). Includes all 25 engines, adaptive phone/tablet cockpit UI, multi-touch pedals (supports Launch Control), auto-drive, cold start, mic positions, WAV recording/sharing, decoupled ADPF render thread, HQ 96k / ECO 48k toggle, and persistent APK signing so future updates install cleanly in-place."
+            --notes "Native Android phone & tablet app running the live 96 kHz C++ Firing Order engine simulation via NDK + AAudio (no samples, no third-party audio libraries). Includes APK (direct sideload) and AAB (Google Play Closed Alpha)."
+
+      - name: Publish to Google Play Closed Alpha
+        if: startsWith(github.ref, 'refs/tags/android-v') && steps.secrets_check.outputs.has_release_keystore == 'true' && steps.secrets_check.outputs.has_play_json == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: fun.tapps.firingorder
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: alpha
+          status: draft
+          inAppUpdatePriority: 0
