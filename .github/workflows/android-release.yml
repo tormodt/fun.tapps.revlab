@@ -76,9 +76,9 @@ jobs:
           name: firing-order-android
           path: |
             android/app/build/outputs/apk/mobile/release/app-mobile-release.apk
-            android/app/build/outputs/bundle/mobile/release/app-mobile-release.aab
+            android/app/build/outputs/bundle/mobileRelease/app-mobile-release.aab
             android/app/build/outputs/apk/automotive/release/app-automotive-release.apk
-            android/app/build/outputs/bundle/automotive/release/app-automotive-release.aab
+            android/app/build/outputs/bundle/automotiveRelease/app-automotive-release.aab
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -88,9 +88,9 @@ jobs:
         run: |
           TAG="${{ github.ref_name }}"
           cp android/app/build/outputs/apk/mobile/release/app-mobile-release.apk "firing-order-android-${TAG}.apk"
-          cp android/app/build/outputs/bundle/mobile/release/app-mobile-release.aab "firing-order-android-${TAG}.aab"
+          cp android/app/build/outputs/bundle/mobileRelease/app-mobile-release.aab "firing-order-android-${TAG}.aab"
           cp android/app/build/outputs/apk/automotive/release/app-automotive-release.apk "firing-order-automotive-${TAG}.apk"
-          cp android/app/build/outputs/bundle/automotive/release/app-automotive-release.aab "firing-order-automotive-${TAG}.aab"
+          cp android/app/build/outputs/bundle/automotiveRelease/app-automotive-release.aab "firing-order-automotive-${TAG}.aab"
           gh release create "$TAG" \
             "firing-order-android-${TAG}.apk" \
             "firing-order-android-${TAG}.aab" \
@@ -106,7 +106,7 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: fun.tapps.firingorder
-          releaseFiles: android/app/build/outputs/bundle/mobile/release/app-mobile-release.aab
+          releaseFiles: android/app/build/outputs/bundle/mobileRelease/app-mobile-release.aab
           track: alpha
           status: draft
           inAppUpdatePriority: 0
