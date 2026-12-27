@@ -857,12 +857,12 @@ private:
     _sim.init();
     if (!_interruptionObserver) {
         NSNotificationCenter* nc = [NSNotificationCenter defaultCenter];
-        __weak typeof(self) weakSelf = self;
+        __weak FiringOrderBridge * weakSelf = self;
         _interruptionObserver = [nc addObserverForName:AVAudioSessionInterruptionNotification
                                                 object:nil
                                                  queue:[NSOperationQueue mainQueue]
                                             usingBlock:^(NSNotification* note) {
-            typeof(self) strongSelf = weakSelf;
+            FiringOrderBridge * strongSelf = weakSelf;
             if (!strongSelf) return;
             NSNumber* typeVal = note.userInfo[AVAudioSessionInterruptionTypeKey];
             if (!typeVal) return;
@@ -879,7 +879,7 @@ private:
                                          object:nil
                                           queue:[NSOperationQueue mainQueue]
                                      usingBlock:^(NSNotification* /*note*/) {
-            typeof(self) strongSelf = weakSelf;
+            FiringOrderBridge * strongSelf = weakSelf;
             if (!strongSelf) return;
             strongSelf->_sim.restartAudioIfRunning();
         }];
