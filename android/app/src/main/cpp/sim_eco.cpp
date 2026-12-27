@@ -60,6 +60,8 @@ public:
     void coldStart() override { engine.coldStart(); }
     void setMic(int mic) override { studio.mic.store(mic); }
     void setVolume(double volume) override { studio.volume.store(volume); }
+    void hold(double rpm, double gas, bool cut, bool on) override { engine.hold(rpm, gas, cut, on); }
+    void releaseHold() override { engine.release(); }
 
     SimTelemetry telemetry() const override {
         const fo_eco::Telemetry t = engine.telemetry();

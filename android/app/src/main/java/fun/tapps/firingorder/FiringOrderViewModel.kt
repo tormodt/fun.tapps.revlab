@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import `fun`.tapps.firingorder.audio.EngineMetadata
 import `fun`.tapps.firingorder.audio.NativeEngineBridge
 import `fun`.tapps.firingorder.audio.TelemetrySnapshot
+import `fun`.tapps.firingorder.auto.SpeedFollower
+import `fun`.tapps.firingorder.auto.VehicleSpeedSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +42,8 @@ data class FiringOrderUiState(
     val mic: Int = 0, // 0 Outside, 1 Engine bay, 2 Cabin
     val volume: Float = 0.85f,
     val ecoMode: Boolean = false,
+    val carSpeedMode: Boolean = false,
+    val carSpeedSource: String = "WAIT",
     val latchedThrottle: Float = 0f,
     val touchGas: Float = 0f,
     val touchBrake: Float = 0f,
@@ -88,6 +92,12 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
     private val _shareRecordingEvent = MutableSharedFlow<File>(extraBufferCapacity = 1)
     val shareRecordingEvent: SharedFlow<File> = _shareRecordingEvent.asSharedFlow()
 
+    private val _requestSpeedPermEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val requestSpeedPermEvent: SharedFlow<Unit> = _requestSpeedPermEvent.asSharedFlow()
+
+    private val speedSource = VehicleSpeedSource(application)
+    private val speedFollower = SpeedFollower()
+
     private var activeRecordingFile: File? = null
     private var blipUntilMs: Long = 0L
     private var bannerUntilMs: Long = 0L
@@ -134,6 +144,9 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
         if (_uiState.value.isRecording) {
             stopRecording(promptShare = false)
         }
+        if (_uiState.value.carSpeedMode) {
+            disableCarSpeedMode()
+        }
         NativeEngineBridge.nativeStopAudio()
     }
 
@@ -156,11 +169,33 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
                 val state = _uiState.value
                 val effectiveGas = PedalMixer.mixThrottle(gas, state.latchedThrottle.toDouble(), blipping)
 
-                if (!state.autoDrive) {
+                var speedOverrideSnap: TelemetrySnapshot? = null
+                if (state.carSpeedMode) {
+                    val reading = speedSource.speedFlow.value
+                    val engine = state.currentEngine
+                    if (engine != null && reading.active) {
+                        val out = speedFollower.update(
+                            kmh = reading.kmh,
+                            dtSeconds = 0.04,
+                            redline = engine.redline,
+                            idle = engine.idle,
+                            gears = engine.gears,
+                            propeller = engine.propeller,
+                        )
+                        NativeEngineBridge.nativeSetHold(out.rpm, out.gas, out.cut, true)
+                        speedOverrideSnap = NativeEngineBridge.pollSnapshot().copy(
+                            kmh = reading.kmh,
+                            gear = out.gear,
+                        )
+                    }
+                    if (state.carSpeedSource != reading.source) {
+                        _uiState.update { it.copy(carSpeedSource = reading.source) }
+                    }
+                } else if (!state.autoDrive) {
                     NativeEngineBridge.nativeSetPedals(effectiveGas, brake, clutch)
                 }
 
-                val snap = NativeEngineBridge.pollSnapshot()
+                val snap = speedOverrideSnap ?: NativeEngineBridge.pollSnapshot()
                 if (snap.tooFastWarning) {
                     showBanner("Too fast for that gear: it would over-rev the engine")
                 }
@@ -245,9 +280,58 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
         showBanner(if (next) "ECO 48 kHz simulation (lower CPU)" else "HQ 96 kHz simulation")
     }
 
+    fun toggleCarSpeedMode() {
+        if (_uiState.value.carSpeedMode) {
+            disableCarSpeedMode("Car speed mode off")
+            return
+        }
+        val started = speedSource.start()
+        if (!started) {
+            _requestSpeedPermEvent.tryEmit(Unit)
+            return
+        }
+        enableCarSpeedMode()
+    }
+
+    fun onSpeedPermissionResult(granted: Boolean) {
+        if (granted) {
+            if (speedSource.start()) {
+                enableCarSpeedMode()
+            } else {
+                showBanner("Enable GPS or Car Speed access to use Car Speed mode")
+            }
+        } else {
+            showBanner("Location/Car Speed permission required for Car Speed mode")
+        }
+    }
+
+    private fun enableCarSpeedMode() {
+        _uiState.value.currentEngine?.let { speedFollower.reset(it.idle) }
+        _uiState.update {
+            it.copy(
+                carSpeedMode = true,
+                autoDrive = false,
+                latchedThrottle = 0f,
+                carSpeedSource = speedSource.speedFlow.value.source,
+            )
+        }
+        NativeEngineBridge.nativeSetAutoDrive(false)
+        showBanner("Car speed mode active (${speedSource.speedFlow.value.source})")
+    }
+
+    private fun disableCarSpeedMode(message: String? = null) {
+        speedSource.stop()
+        NativeEngineBridge.nativeReleaseHold()
+        _uiState.update { it.copy(carSpeedMode = false, carSpeedSource = "WAIT") }
+        if (message != null) showBanner(message)
+    }
+
     fun setGasTouch(level: Float) {
         val clamped = level.coerceIn(0f, 1f)
         touchGasVal = clamped
+        if (clamped > 0f && _uiState.value.carSpeedMode) {
+            disableCarSpeedMode("Car speed mode off, you have the pedals")
+        }
         if (clamped > 0f && _uiState.value.autoDrive) {
             setAutoDrive(false, "Auto-drive off, you have the pedals")
         }
@@ -260,6 +344,9 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
     fun setBrakeTouch(level: Float) {
         val clamped = level.coerceIn(0f, 1f)
         touchBrakeVal = clamped
+        if (clamped > 0f && _uiState.value.carSpeedMode) {
+            disableCarSpeedMode("Car speed mode off, you have the pedals")
+        }
         if (clamped > 0f && _uiState.value.autoDrive) {
             setAutoDrive(false, "Auto-drive off, you have the pedals")
         }
@@ -276,6 +363,9 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
 
     fun setLatchedThrottle(level: Float) {
         val clamped = level.coerceIn(0f, 1f)
+        if (clamped > 0f && _uiState.value.carSpeedMode) {
+            disableCarSpeedMode("Car speed mode off, you have the pedals")
+        }
         if (clamped > 0f && _uiState.value.autoDrive) {
             setAutoDrive(false, "Auto-drive off, you have the pedals")
         }
@@ -285,6 +375,9 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
 
     fun blipThrottle() {
         blipUntilMs = System.currentTimeMillis() + 220L
+        if (_uiState.value.carSpeedMode) {
+            disableCarSpeedMode("Car speed mode off, you have the pedals")
+        }
         if (_uiState.value.autoDrive) {
             setAutoDrive(false, "Auto-drive off, you have the pedals")
         }
@@ -293,7 +386,7 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
 
     private fun pushPedalsNow() {
         val state = _uiState.value
-        if (state.autoDrive) return
+        if (state.autoDrive || state.carSpeedMode) return
         val blipping = System.currentTimeMillis() < blipUntilMs
         val gas = max(touchGasVal.toDouble(), if (keyGasHeld) 1.0 else 0.0)
         val brake = max(touchBrakeVal.toDouble(), if (keyBrakeHeld) 0.85 else 0.0)
@@ -323,6 +416,9 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     private fun setAutoDrive(enabled: Boolean, message: String? = null) {
+        if (enabled && _uiState.value.carSpeedMode) {
+            disableCarSpeedMode()
+        }
         _uiState.update { it.copy(autoDrive = enabled) }
         NativeEngineBridge.nativeSetAutoDrive(enabled)
         if (message != null) showBanner(message)
@@ -480,6 +576,8 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
 
     override fun onCleared() {
         super.onCleared()
+        speedSource.stop()
+        NativeEngineBridge.nativeReleaseHold()
         NativeEngineBridge.nativeRelease()
     }
 }

@@ -48,7 +48,7 @@ jobs:
             echo "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON not set; skipping Google Play Closed Alpha upload."
           fi
 
-      - name: Build and test Android APK and AAB
+      - name: Build and test Android Mobile and Automotive APKs/AABs
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -56,22 +56,29 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleRelease bundleRelease
+          ./gradlew testMobileDebugUnitTest \
+            assembleMobileRelease bundleMobileRelease \
+            assembleAutomotiveRelease bundleAutomotiveRelease
 
-      - name: Verify APK signing certificate
+      - name: Verify APK signing certificates
         run: |
           APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           if [ ! -x "$APKSIGNER" ]; then
             APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
           fi
-          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+          echo "=== Mobile APK ==="
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/mobile/release/app-mobile-release.apk
+          echo "=== Automotive APK ==="
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/automotive/release/app-automotive-release.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: firing-order-android
           path: |
-            android/app/build/outputs/apk/release/app-release.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/mobile/release/app-mobile-release.apk
+            android/app/build/outputs/bundle/mobile/release/app-mobile-release.aab
+            android/app/build/outputs/apk/automotive/release/app-automotive-release.apk
+            android/app/build/outputs/bundle/automotive/release/app-automotive-release.aab
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -80,22 +87,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ github.ref_name }}"
-          APK="firing-order-${TAG}.apk"
-          AAB="firing-order-${TAG}.aab"
-          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
-          cp android/app/build/outputs/bundle/release/app-release.aab "$AAB"
-          gh release create "$TAG" "$APK" "$AAB" \
+          cp android/app/build/outputs/apk/mobile/release/app-mobile-release.apk "firing-order-android-${TAG}.apk"
+          cp android/app/build/outputs/bundle/mobile/release/app-mobile-release.aab "firing-order-android-${TAG}.aab"
+          cp android/app/build/outputs/apk/automotive/release/app-automotive-release.apk "firing-order-automotive-${TAG}.apk"
+          cp android/app/build/outputs/bundle/automotive/release/app-automotive-release.aab "firing-order-automotive-${TAG}.aab"
+          gh release create "$TAG" \
+            "firing-order-android-${TAG}.apk" \
+            "firing-order-android-${TAG}.aab" \
+            "firing-order-automotive-${TAG}.apk" \
+            "firing-order-automotive-${TAG}.aab" \
             --repo "${{ github.repository }}" \
-            --title "Firing Order ${TAG}" \
-            --notes "Native Android phone & tablet app running the live 96 kHz C++ Firing Order engine simulation via NDK + AAudio (no samples, no third-party audio libraries). Includes APK (direct sideload) and AAB (Google Play Closed Alpha)."
+            --title "Firing Order ${TAG} (Mobile + Automotive)" \
+            --notes "Native Android phone, tablet & Android Automotive OS builds running the live 96 kHz C++ Firing Order engine simulation via NDK + AAudio. Includes Car Speed mode (AAOS CarPropertyManager PERF_VEHICLE_SPEED with GPS fallback) and AAOS MediaBrowserService for steering-wheel engine switching while driving."
 
-      - name: Publish to Google Play Closed Alpha
+      - name: Publish Mobile to Google Play Closed Alpha
         if: startsWith(github.ref, 'refs/tags/android-v') && steps.secrets_check.outputs.has_release_keystore == 'true' && steps.secrets_check.outputs.has_play_json == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: fun.tapps.firingorder
-          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          releaseFiles: android/app/build/outputs/bundle/mobile/release/app-mobile-release.aab
           track: alpha
           status: draft
           inAppUpdatePriority: 0

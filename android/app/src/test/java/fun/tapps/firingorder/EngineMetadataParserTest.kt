@@ -68,4 +68,26 @@ class EngineMetadataParserTest {
         assertEquals("Engine bay", PedalMixer.micLabel(1))
         assertEquals("Cabin", PedalMixer.micLabel(2))
     }
+
+    @Test
+    fun speedFollowerIdlesWhenStopped() {
+        val follower = `fun`.tapps.firingorder.auto.SpeedFollower()
+        follower.reset(idleRpm = 800.0)
+        val out = follower.update(0.0, 0.04, redline = 7000.0, idle = 800.0, gears = 6, propeller = false)
+        assertEquals(0, out.gear)
+        assertEquals(800.0, out.rpm, 10.0)
+        assertEquals(0.0, out.gas, 0.01)
+    }
+
+    @Test
+    fun speedFollowerClosesThrottleOnDeceleration() {
+        val follower = `fun`.tapps.firingorder.auto.SpeedFollower()
+        follower.reset(idleRpm = 800.0)
+        var out = follower.update(80.0, 0.04, redline = 7000.0, idle = 800.0, gears = 6, propeller = false)
+        repeat(20) {
+            out = follower.update(80.0 - it * 2.5, 0.05, redline = 7000.0, idle = 800.0, gears = 6, propeller = false)
+        }
+        assertTrue("Expected lift-off throttle near zero, got ${out.gas}", out.gas < 0.15)
+        assertTrue("Expected engine RPM above idle while rolling, got ${out.rpm}", out.rpm > 800.0)
+    }
 }

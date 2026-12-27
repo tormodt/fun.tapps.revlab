@@ -1,5 +1,6 @@
 package `fun`.tapps.firingorder
 
+import android.Manifest
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
@@ -7,6 +8,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
@@ -27,6 +29,13 @@ class MainActivity : ComponentActivity() {
     private val viewModel: FiringOrderViewModel by viewModels()
     private lateinit var audioSession: AudioSessionController
 
+    private val speedPermLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { results ->
+        val granted = results.values.any { it }
+        viewModel.onSpeedPermissionResult(granted)
+    }
+
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,8 +52,19 @@ class MainActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.shareRecordingEvent.collect { file ->
-                    shareWavFile(file)
+                launch {
+                    viewModel.shareRecordingEvent.collect { file ->
+                        shareWavFile(file)
+                    }
+                }
+                launch {
+                    viewModel.requestSpeedPermEvent.collect {
+                        val perms = arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                        )
+                        speedPermLauncher.launch(perms)
+                    }
                 }
             }
         }

@@ -109,6 +109,8 @@ object NativeEngineBridge {
     external fun nativeSetMic(mic: Int)
     external fun nativeSetVolume(volume: Double)
     external fun nativeSetDuckFactor(factor: Double)
+    external fun nativeSetHold(rpm: Double, gas: Double, cut: Boolean, on: Boolean)
+    external fun nativeReleaseHold()
     external fun nativeStartRecording(path: String): Boolean
     external fun nativeStopRecording(): Boolean
     external fun nativePollTelemetry(outDoubles: DoubleArray, outInts: IntArray)

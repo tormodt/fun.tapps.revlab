@@ -13,8 +13,8 @@ android {
         applicationId = "fun.tapps.firingorder"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 5
+        versionName = "0.1.4"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -24,6 +24,20 @@ android {
             cmake {
                 cppFlags += "-std=c++17"
             }
+        }
+    }
+
+    flavorDimensions += "formFactor"
+    productFlavors {
+        create("mobile") {
+            dimension = "formFactor"
+            minSdk = 26
+            versionCode = 5
+        }
+        create("automotive") {
+            dimension = "formFactor"
+            minSdk = 29
+            versionCode = 10005
         }
     }
 

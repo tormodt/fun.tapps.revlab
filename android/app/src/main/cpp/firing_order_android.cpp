@@ -529,6 +529,18 @@ public:
         duckFactor.store(clampdLocal(factor, 0.0, 1.0));
     }
 
+    void setHold(double rpm, double gas, bool cut, bool on) {
+        holdRpmVal.store(std::max(0.0, rpm));
+        holdGasVal.store(clampdLocal(gas, 0.0, 1.0));
+        holdCutFlag.store(cut);
+        holdOnFlag.store(on);
+        holdActive.store(true);
+    }
+
+    void releaseHold() {
+        holdActive.store(false);
+    }
+
     bool startRecording(const std::string& path) {
         std::lock_guard<std::mutex> r(recMx);
         if (recording.load()) return false;
@@ -642,6 +654,11 @@ private:
     std::atomic<bool> autoGear{true};
     std::atomic<bool> traction{true};
     std::atomic<bool> tooFastFlag{false};
+    std::atomic<bool> holdActive{false};
+    std::atomic<double> holdRpmVal{800.0};
+    std::atomic<double> holdGasVal{0.0};
+    std::atomic<bool> holdCutFlag{false};
+    std::atomic<bool> holdOnFlag{true};
 
     std::atomic<uint32_t> fifoUnderruns{0};
     std::atomic<int32_t> lastStreamXRuns{0};
@@ -868,11 +885,16 @@ private:
                 const int rate = running->sampleRate();
                 blockFrames = (rate <= 24000) ? 256 : 512;
                 const double dt = static_cast<double>(blockFrames) / static_cast<double>(rate);
-                if (autoDrive.load()) {
-                    running->driveAuto(dt);
+                if (holdActive.load()) {
+                    running->hold(holdRpmVal.load(), holdGasVal.load(), holdCutFlag.load(), holdOnFlag.load());
                 } else {
-                    running->setPedals(thrCmd.load(), brakeCmd.load(), clutchCmd.load());
-                    running->setAutomatic(autoGear.load());
+                    running->releaseHold();
+                    if (autoDrive.load()) {
+                        running->driveAuto(dt);
+                    } else {
+                        running->setPedals(thrCmd.load(), brakeCmd.load(), clutchCmd.load());
+                        running->setAutomatic(autoGear.load());
+                    }
                 }
                 running->setTraction(traction.load());
                 running->setMic(micPos.load());
@@ -1211,6 +1233,17 @@ JNIEXPORT void JNICALL
 Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetDuckFactor(
         JNIEnv*, jobject, jdouble factor) {
     AndroidSim::instance().setDuckFactor(factor);
+}
+
+JNIEXPORT void JNICALL
+Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetHold(
+        JNIEnv*, jobject, jdouble rpm, jdouble gas, jboolean cut, jboolean on) {
+    AndroidSim::instance().setHold(rpm, gas, cut == JNI_TRUE, on == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL
+Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeReleaseHold(JNIEnv*, jobject) {
+    AndroidSim::instance().releaseHold();
 }
 
 JNIEXPORT jboolean JNICALL

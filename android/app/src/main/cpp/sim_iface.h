@@ -39,6 +39,8 @@ public:
     virtual void coldStart() = 0;
     virtual void setMic(int mic) = 0;
     virtual void setVolume(double volume) = 0;
+    virtual void hold(double rpm, double gas, bool cut, bool on) = 0;
+    virtual void releaseHold() = 0;
     virtual SimTelemetry telemetry() const = 0;
 };
 

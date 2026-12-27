@@ -571,6 +571,12 @@ private fun ControlStrip(
             activeColor = FiringColors.Amber,
             onClick = viewModel::toggleAutoDrive,
         )
+        ToggleChip(
+            label = if (state.carSpeedMode) "CAR · ${state.carSpeedSource}" else "CAR SPEED",
+            active = state.carSpeedMode,
+            activeColor = FiringColors.Cyan,
+            onClick = viewModel::toggleCarSpeedMode,
+        )
         if (!isProp) {
             ToggleChip(
                 label = if (state.autoGearbox) "AUTO GBX" else "MANUAL GBX",
