@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0e1116" />
+  <title>Firing Order — Architecture, Platforms &amp; Credits</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-dot"></span>FIRING ORDER</a>
+    <nav class="nav-links">
+      <a href="./">Play</a>
+      <a class="active" href="info.html">Architecture &amp; Credits</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/tormodt/fun.tapps.firingorder" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="doc-container">
+    <h1>How Firing Order Works</h1>
+    <p class="doc-lead">
+      Every engine sound is synthesized live from a single pure C++17 physics simulation (<code>firing-order.cpp</code>)
+      running <strong>96,000 times per second</strong> — with <strong>zero audio samples</strong> and
+      <strong>zero third-party audio libraries</strong>.
+    </p>
+
+    <div class="btn-row">
+      <a class="link-btn primary" href="./">Play in Browser (WASM)</a>
+      <a class="link-btn" href="https://github.com/tormodt/fun.tapps.firingorder/releases/tag/android-v0.1.4" target="_blank" rel="noopener">Android &amp; Automotive Downloads</a>
+      <a class="link-btn" href="https://github.com/Meenic/firing-order" target="_blank" rel="noopener">Original Repo (Meenic/firing-order)</a>
+    </div>
+
+    <h2>Inside the Simulation</h2>
+    <div class="card-grid">
+      <div class="info-card">
+        <span class="tag">96 kHz PHYSICS</span>
+        <h3>Cylinders &amp; Combustion</h3>
+        <p>Each cylinder tracks real volume, pressure, temperature, fresh fuel mass, and exhaust dilution. Valves open by crank angle, and cycle-to-cycle burn variation produces lumpy idles and overrun crackles.</p>
+      </div>
+      <div class="info-card">
+        <span class="tag">WAVEGUIDES</span>
+        <h3>Exhaust &amp; Intake Pipes</h3>
+        <p>Forward and backward pressure waves travel down headers, collectors, X-pipes, mufflers, and tailpipes. High-amplitude waves steepen into exhaust rasp, while unequal header lengths create boxer rumble.</p>
+      </div>
+      <div class="info-card">
+        <span class="tag">DRIVETRAIN</span>
+        <h3>Clutch, Gearbox &amp; Tyres</h3>
+        <p>Crank inertia, clutch slip, quick-shift spark cut, launch control, traction control, and vehicle aerodynamics all load the engine directly. Studio mastering mixes outside, engine-bay, and cabin microphones.</p>
+      </div>
+    </div>
+
+    <h2>How It Runs on Every Platform</h2>
+    <p>The core file <code>firing-order.cpp</code> is completely untouched across every port. Each platform includes it with <code>#define FIRING_ORDER_NO_APP</code> and pairs it with the operating system's native audio stack plus an optional <strong>ECO (48 kHz sim)</strong> mode generated at build time for lower CPU usage on older hardware.</p>
+
+    <div class="card-grid">
+      <div class="info-card">
+        <span class="tag">WEB · WASM</span>
+        <h3>Browser (Mobile, Tablet &amp; PC)</h3>
+        <p>Compiled via <strong>Emscripten</strong> into ES6 WebAssembly modules (<code>HQ 96 kHz</code> and <code>ECO 48 kHz</code>) running inside an <code>AudioWorkletProcessor</code> with a linear resampler and internal FIFO cushion. Zero <code>SharedArrayBuffer</code> / COOP headers needed, so it runs directly on GitHub Pages. Multi-touch pedals use <code>PointerEvent</code> capture.</p>
+      </div>
+      <div class="info-card">
+        <span class="tag">ANDROID · NDK + AAUDIO</span>
+        <h3>Android Phone &amp; Tablet</h3>
+        <p>Native Kotlin + Jetpack Compose UI (<code>fun.tapps.firingorder</code>, API 26+) bridged via JNI to C++17 compiled with <code>-O3 -fno-math-errno -fno-trapping-math</code>. A dedicated high-priority producer thread (<code>nice -19</code>) feeds an <strong>83 ms lock-free FIFO</strong> consumed by <strong>AAudio</strong> (<code>PERFORMANCE_MODE_NONE</code>), with dynamic <strong>ADPF</strong> hints to keep rendering on BIG CPU cores.</p>
+      </div>
+      <div class="info-card">
+        <span class="tag">ANDROID AUTOMOTIVE OS</span>
+        <h3>AAOS Head Unit &amp; Car Speed</h3>
+        <p>Dedicated <code>automotive</code> flavor (API 29+) declaring <code>android.hardware.type.automotive</code> and a native <code>MediaBrowserService</code> so drivers can switch engines safely from steering-wheel controls while driving. <strong>Car Speed</strong> mode reads live speed from <code>CarPropertyManager</code> (<code>PERF_VEHICLE_SPEED</code>) with GPS fallback and drives <code>Engine::hold()</code> in real time.</p>
+      </div>
+      <div class="info-card">
+        <span class="tag">iOS / iPadOS · SWIFTUI</span>
+        <h3>iPhone &amp; iPad</h3>
+        <p>Universal SwiftUI + UIKit app (<code>fun.tapps.firingorder</code>, iOS 16+) bridged through Objective-C++ to <strong>AudioToolbox RemoteIO</strong> and <code>AVAudioSession</code> (<code>.playback</code>). A <code>QOS_CLASS_USER_INTERACTIVE</code> render thread feeds the same 83 ms lock-free FIFO with ARM64 denormal flush-to-zero and route-change recovery. Pedals use custom multi-touch <code>UIView</code>s.</p>
+      </div>
+      <div class="info-card">
+        <span class="tag">DESKTOP · CLI</span>
+        <h3>Windows, macOS &amp; Linux</h3>
+        <p>The original single-file terminal program from <code>Meenic/firing-order</code> builds with CMake and outputs directly to WinMM, CoreAudio <code>AudioQueue</code>, or ALSA, complete with the 80×24 ANSI cockpit and offline <code>--render</code> WAV export.</p>
+      </div>
+    </div>
+
+    <h2>Downloads</h2>
+    <ul>
+      <li><strong>Android (Phone &amp; Tablet, v0.1.4):</strong> <a href="https://github.com/tormodt/fun.tapps.firingorder/releases/download/android-v0.1.4/firing-order-android-android-v0.1.4.apk">APK (direct sideload)</a> · <a href="https://github.com/tormodt/fun.tapps.firingorder/releases/download/android-v0.1.4/firing-order-android-android-v0.1.4.aab">AAB (Google Play)</a></li>
+      <li><strong>Android Automotive OS (v0.1.4):</strong> <a href="https://github.com/tormodt/fun.tapps.firingorder/releases/download/android-v0.1.4/firing-order-automotive-android-v0.1.4.apk">APK (direct sideload)</a> · <a href="https://github.com/tormodt/fun.tapps.firingorder/releases/download/android-v0.1.4/firing-order-automotive-android-v0.1.4.aab">AAB (Google Play)</a></li>
+      <li><strong>iOS &amp; iPadOS:</strong> <a href="https://github.com/tormodt/fun.tapps.firingorder/releases" target="_blank" rel="noopener">GitHub Releases (unsigned IPA / TestFlight workflow)</a></li>
+      <li><strong>Desktop (Windows / macOS / Linux):</strong> <a href="https://github.com/Meenic/firing-order/releases/latest" target="_blank" rel="noopener">Original Meenic/firing-order releases</a></li>
+    </ul>
+
+    <h2>Credits &amp; License</h2>
+    <p>
+      The entire engine physics simulator and all 25 engine definitions were originally created by
+      <strong>Meenic</strong> in <a href="https://github.com/Meenic/firing-order" target="_blank" rel="noopener">Meenic/firing-order</a>
+      and are released under the MIT License. The WebAssembly, Android, Android Automotive OS, and iOS/iPadOS ports
+      in <a href="https://github.com/tormodt/fun.tapps.firingorder" target="_blank" rel="noopener">tormodt/fun.tapps.firingorder</a>
+      are maintained by <strong>Tapps (<code>fun.tapps.firingorder</code>)</strong> and keep the original simulation file untouched.
+    </p>
+    <div class="code-box">MIT License
+
+Copyright (c) 2026 Meenic
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</div>
+  </main>
+</body>
+</html>
