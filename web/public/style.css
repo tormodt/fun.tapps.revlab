@@ -930,8 +930,8 @@ a:focus-visible, button:focus-visible {
   .cockpit-shell {
     width: min(1320px, 100%);
     margin: 0 auto;
-    flex: 1;
-    height: calc(100dvh - 152px);
+    flex: 0 0 calc(100dvh - 149px);
+    height: calc(100dvh - 149px);
     min-height: 540px;
     max-height: 920px;
     grid-template-columns: 320px 1fr;

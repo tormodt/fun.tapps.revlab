@@ -61,7 +61,7 @@ Ingen lydsamples, ingen tredjeparts lydbiblioteker: hver eneste motor (25 totalt
 
 - **Prøv rett i nettleseren (WebAssembly + AudioWorklet):** [revlab.tapps.fun](https://revlab.tapps.fun/)
 - **Slik fungerer det på hver plattform:** [revlab.tapps.fun/info.html](https://revlab.tapps.fun/info.html)
-- **Android & Android Automotive OS (APK/AAB):** [GitHub Releases](https://github.com/tormodt/fun.tapps.revlab/releases/tag/android-v0.1.4)
+- **Android & Android Automotive OS (APK/AAB):** [GitHub Releases](https://github.com/tormodt/fun.tapps.revlab/releases/tag/android-v0.2.0)
 - **Kildekode:** [tormodt/fun.tapps.revlab](https://github.com/tormodt/fun.tapps.revlab)
 
 ### Hva som er bygget
