@@ -3,23 +3,48 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0e1116" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <title>Rev Lab — Privacy Policy</title>
   <meta property="og:image" content="https://revlab.tapps.fun/preview-camaro.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://revlab.tapps.fun/preview-camaro.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&display=swap" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./"><span class="brand-dot"></span>REV LAB</a>
-    <nav class="nav-links">
-      <a href="./">Play</a>
-      <a href="info.html">Architecture &amp; Credits</a>
-      <a class="active" href="privacy.html">Privacy</a>
-      <a href="https://github.com/tormodt/fun.tapps.revlab" target="_blank" rel="noopener">GitHub</a>
-    </nav>
+  <header class="site-header">
+    <div class="site-container header-inner">
+      <a class="tapps-brand" href="https://tapps.fun/">
+        <span class="brand-mark">T</span>
+        <span>Tapps</span>
+      </a>
+      <nav class="tapps-nav" aria-label="Main navigation">
+        <a href="https://tapps.fun/" aria-current="page">Apps</a>
+        <a href="https://tapps.fun/updates.html">Updates</a>
+        <a href="https://tapps.fun/about.html">About</a>
+        <a href="https://tapps.fun/privacy.html">Privacy</a>
+        <a href="mailto:tapps-support@ttonnesen.no">Support</a>
+      </nav>
+    </div>
   </header>
+  <div class="app-subbar">
+    <div class="site-container subbar-inner">
+      <div class="subbar-crumb">
+        <a class="crumb-back" href="https://tapps.fun/">← All Apps</a>
+        <span class="crumb-sep">/</span>
+        <a class="app-brand" href="./"><span class="brand-dot"></span>REV LAB</a>
+      </div>
+      <nav class="subbar-links" aria-label="Rev Lab navigation">
+        <a href="./">Play</a>
+        <a href="info.html">Architecture &amp; Credits</a>
+        <a class="active" href="privacy.html">Privacy</a>
+        <a href="https://github.com/tormodt/fun.tapps.revlab" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </div>
 
   <main class="doc-container">
     <h1>Privacy Policy</h1>
@@ -43,8 +68,22 @@
 
     <h2>Contact</h2>
     <p>Questions about this privacy policy can be raised via <a href="https://github.com/tormodt/fun.tapps.revlab" target="_blank" rel="noopener">github.com/tormodt/fun.tapps.revlab</a>.</p>
-      <h2>Credits &amp; License</h2>
+    <h2>Credits &amp; License</h2>
     <p><strong>Rev Lab</strong> builds on the MIT-licensed C++ engine physics simulation originally created by <strong>Meenic</strong> in <a href="https://github.com/Meenic/firing-order" target="_blank" rel="noopener">Meenic/firing-order</a>. See <a href="info.html">Architecture &amp; Credits</a> for the full MIT License.</p>
   </main>
+
+  <footer class="site-footer">
+    <div class="site-container footer-inner">
+      <span>© <span id="copyrightYear">2026</span> Tapps · Engine physics by <a href="https://github.com/Meenic/firing-order" target="_blank" rel="noopener">Meenic/firing-order</a> (MIT)</span>
+      <div class="tapps-nav">
+        <a href="https://tapps.fun/">All Apps</a>
+        <a href="https://tapps.fun/updates.html">Updates</a>
+        <a href="https://tapps.fun/about.html">About</a>
+        <a href="https://tapps.fun/privacy.html">Privacy Policy</a>
+        <a href="mailto:tapps-support@ttonnesen.no">tapps-support@ttonnesen.no</a>
+      </div>
+    </div>
+  </footer>
+  <script>(function(){var y=document.getElementById("copyrightYear");if(y)y.textContent=new Date().getFullYear();})();</script>
 </body>
 </html>
