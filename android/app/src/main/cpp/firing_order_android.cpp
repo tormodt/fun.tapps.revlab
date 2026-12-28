@@ -1134,120 +1134,120 @@ private:
 extern "C" {
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeInit(JNIEnv*, jobject) {
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeInit(JNIEnv*, jobject) {
     AndroidSim::instance().init();
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeRelease(JNIEnv*, jobject) {
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeRelease(JNIEnv*, jobject) {
     AndroidSim::instance().release();
 }
 
 JNIEXPORT jboolean JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeStartAudio(JNIEnv*, jobject) {
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeStartAudio(JNIEnv*, jobject) {
     return AndroidSim::instance().startAudio() ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeStopAudio(JNIEnv*, jobject) {
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeStopAudio(JNIEnv*, jobject) {
     AndroidSim::instance().stopAudio();
 }
 
 JNIEXPORT jint JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeGetEngineCount(JNIEnv*, jobject) {
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeGetEngineCount(JNIEnv*, jobject) {
     return AndroidSim::instance().engineCount();
 }
 
 JNIEXPORT jstring JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeGetEngineInfo(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeGetEngineInfo(
         JNIEnv* env, jobject, jint index) {
     const std::string info = AndroidSim::instance().engineInfo(index);
     return env->NewStringUTF(info.c_str());
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSelectEngine(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeSelectEngine(
         JNIEnv*, jobject, jint index) {
     AndroidSim::instance().selectEngine(index);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetEcoMode(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeSetEcoMode(
         JNIEnv*, jobject, jboolean enabled) {
     AndroidSim::instance().setEcoMode(enabled == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetPedals(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeSetPedals(
         JNIEnv*, jobject, jdouble throttle, jdouble brake, jdouble clutch) {
     AndroidSim::instance().setPedals(throttle, brake, clutch);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeShift(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeShift(
         JNIEnv*, jobject, jint dir) {
     AndroidSim::instance().shift(dir);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeToggleIgnition(JNIEnv*, jobject) {
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeToggleIgnition(JNIEnv*, jobject) {
     AndroidSim::instance().toggleIgnition();
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeColdStart(JNIEnv*, jobject) {
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeColdStart(JNIEnv*, jobject) {
     AndroidSim::instance().coldStart();
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetAutoDrive(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeSetAutoDrive(
         JNIEnv*, jobject, jboolean enabled) {
     AndroidSim::instance().setAutoDrive(enabled == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetAutoGearbox(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeSetAutoGearbox(
         JNIEnv*, jobject, jboolean enabled) {
     AndroidSim::instance().setAutoGearbox(enabled == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetTractionControl(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeSetTractionControl(
         JNIEnv*, jobject, jboolean enabled) {
     AndroidSim::instance().setTractionControl(enabled == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetMic(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeSetMic(
         JNIEnv*, jobject, jint mic) {
     AndroidSim::instance().setMic(mic);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetVolume(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeSetVolume(
         JNIEnv*, jobject, jdouble volume) {
     AndroidSim::instance().setVolume(volume);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetDuckFactor(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeSetDuckFactor(
         JNIEnv*, jobject, jdouble factor) {
     AndroidSim::instance().setDuckFactor(factor);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeSetHold(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeSetHold(
         JNIEnv*, jobject, jdouble rpm, jdouble gas, jboolean cut, jboolean on) {
     AndroidSim::instance().setHold(rpm, gas, cut == JNI_TRUE, on == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeReleaseHold(JNIEnv*, jobject) {
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeReleaseHold(JNIEnv*, jobject) {
     AndroidSim::instance().releaseHold();
 }
 
 JNIEXPORT jboolean JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeStartRecording(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeStartRecording(
         JNIEnv* env, jobject, jstring path) {
     if (!path) return JNI_FALSE;
     const char* utf = env->GetStringUTFChars(path, nullptr);
@@ -1257,12 +1257,12 @@ Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeStartRecording(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativeStopRecording(JNIEnv*, jobject) {
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativeStopRecording(JNIEnv*, jobject) {
     return AndroidSim::instance().stopRecording() ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT void JNICALL
-Java_fun_tapps_firingorder_audio_NativeEngineBridge_nativePollTelemetry(
+Java_fun_tapps_revlab_audio_NativeEngineBridge_nativePollTelemetry(
         JNIEnv* env, jobject, jdoubleArray outDoubles, jintArray outInts) {
     if (!outDoubles || !outInts) return;
     const jsize dLen = env->GetArrayLength(outDoubles);

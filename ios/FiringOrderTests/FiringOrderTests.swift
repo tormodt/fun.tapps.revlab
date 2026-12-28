@@ -1,5 +1,5 @@
 import XCTest
-@testable import FiringOrder
+@testable import RevLab
 
 final class FiringOrderTests: XCTestCase {
 

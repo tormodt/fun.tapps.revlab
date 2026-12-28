@@ -1,4 +1,4 @@
-package `fun`.tapps.firingorder.auto
+package `fun`.tapps.revlab.auto
 
 import kotlin.math.max
 import kotlin.math.min

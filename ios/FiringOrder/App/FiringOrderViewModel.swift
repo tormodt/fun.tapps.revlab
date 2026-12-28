@@ -294,7 +294,7 @@ final class FiringOrderViewModel: ObservableObject {
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "en_US_POSIX")
         fmt.dateFormat = "yyyyMMdd_HHmmss"
-        let url = dir.appendingPathComponent("firing_order_\(slug)_\(fmt.string(from: Date())).wav")
+        let url = dir.appendingPathComponent("revlab_\(slug)_\(fmt.string(from: Date())).wav")
         if bridge.startRecording(toPath: url.path) {
             lastRecordingURL = url
             isRecording = true

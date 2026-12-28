@@ -1,4 +1,4 @@
-package `fun`.tapps.firingorder.ui.theme
+package `fun`.tapps.revlab.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography

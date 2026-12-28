@@ -436,7 +436,7 @@ function finalizeWav() {
   const a = document.createElement('a');
   const slug = (currentEngine()?.name || 'engine').toLowerCase().replace(/[^a-z0-9]+/g, '_');
   a.href = URL.createObjectURL(blob);
-  a.download = `firing_order_${slug}.wav`;
+  a.download = `revlab_${slug}.wav`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   showBanner(`Saved ${a.download}`);

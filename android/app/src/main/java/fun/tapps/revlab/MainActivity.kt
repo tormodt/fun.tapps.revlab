@@ -1,4 +1,4 @@
-package `fun`.tapps.firingorder
+package `fun`.tapps.revlab
 
 import android.Manifest
 import android.content.Intent
@@ -18,9 +18,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import `fun`.tapps.firingorder.audio.AudioSessionController
-import `fun`.tapps.firingorder.ui.FiringOrderScreen
-import `fun`.tapps.firingorder.ui.theme.FiringOrderTheme
+import `fun`.tapps.revlab.audio.AudioSessionController
+import `fun`.tapps.revlab.ui.FiringOrderScreen
+import `fun`.tapps.revlab.ui.theme.FiringOrderTheme
 import kotlinx.coroutines.launch
 import java.io.File
 

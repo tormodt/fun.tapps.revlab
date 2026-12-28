@@ -38,8 +38,8 @@ jobs:
           fi
           echo "Testing on simulator UDID: $SIM_ID"
           xcodebuild test \
-            -project FiringOrder.xcodeproj \
-            -scheme FiringOrder \
+            -project RevLab.xcodeproj \
+            -scheme RevLab \
             -destination "platform=iOS Simulator,id=$SIM_ID" \
             CODE_SIGNING_ALLOWED=NO
 
@@ -51,30 +51,30 @@ jobs:
           fi
           cd ios
           xcodebuild build \
-            -project FiringOrder.xcodeproj \
-            -scheme FiringOrder \
+            -project RevLab.xcodeproj \
+            -scheme RevLab \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
-          APP_PATH="build/Build/Products/Release-iphoneos/FiringOrder.app"
+          APP_PATH="build/Build/Products/Release-iphoneos/RevLab.app"
           test -d "$APP_PATH"
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist")
           echo "Verified CFBundleIdentifier=$BUNDLE_ID"
-          test "$BUNDLE_ID" = "fun.tapps.firingorder"
+          test "$BUNDLE_ID" = "fun.tapps.revlab"
           rm -rf build/Payload
           mkdir -p build/Payload
           cp -R "$APP_PATH" build/Payload/
-          IPA_NAME="firing-order-${TAG}-unsigned.ipa"
+          IPA_NAME="revlab-${TAG}-unsigned.ipa"
           (cd build && zip -qry "../$IPA_NAME" Payload)
           ls -lh "$IPA_NAME"
           echo "IPA_PATH=ios/$IPA_NAME" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: firing-order-ios-ipa
+          name: revlab-ios-ipa
           path: ${{ env.IPA_PATH }}
           if-no-files-found: error
 
@@ -86,8 +86,8 @@ jobs:
           TAG="${{ github.ref_name }}"
           gh release create "$TAG" "${{ env.IPA_PATH }}" \
             --repo "${{ github.repository }}" \
-            --title "Firing Order ${TAG}" \
-            --notes "Native universal iPhone & iPad app running the live 96 kHz C++ Firing Order engine simulation via AudioToolbox RemoteIO + QOS_CLASS_USER_INTERACTIVE lock-free FIFO (no samples, no third-party audio libraries). Includes all 25 engines, adaptive SwiftUI cockpit, UIKit multi-touch pedals (supports Launch Control), HQ 96k / ECO 48k toggle, and WAV recording/sharing. Unsigned IPA for AltStore / SideStore / Sideloadly or Xcode signing."
+            --title "Rev Lab ${TAG}" \
+            --notes "Native universal iPhone & iPad app running the live 96 kHz C++ physics simulation (originally Meenic/firing-order, MIT License) via AudioToolbox RemoteIO + QOS_CLASS_USER_INTERACTIVE lock-free FIFO (no samples, no third-party audio libraries). Includes all 25 engines, adaptive SwiftUI cockpit, UIKit multi-touch pedals (supports Launch Control), HQ 96k / ECO 48k toggle, and WAV recording/sharing. Unsigned IPA for AltStore / SideStore / Sideloadly or Xcode signing."
 
       - name: Check TestFlight signing secrets
         id: tf_check
@@ -157,7 +157,7 @@ jobs:
             <key>teamID</key><string>${APPLE_TEAM_ID}</string>
             <key>provisioningProfiles</key>
             <dict>
-              <key>fun.tapps.firingorder</key><string>${PROFILE_NAME}</string>
+              <key>fun.tapps.revlab</key><string>${PROFILE_NAME}</string>
             </dict>
           </dict>
           </plist>
@@ -165,17 +165,17 @@ jobs:
 
           cd ios
           xcodebuild archive \
-            -project FiringOrder.xcodeproj \
-            -scheme FiringOrder \
+            -project RevLab.xcodeproj \
+            -scheme RevLab \
             -configuration Release \
-            -archivePath "$RUNNER_TEMP/FiringOrder.xcarchive" \
+            -archivePath "$RUNNER_TEMP/RevLab.xcarchive" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGN_STYLE=Manual \
             PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
             CODE_SIGN_IDENTITY="Apple Distribution"
 
           xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/FiringOrder.xcarchive" \
+            -archivePath "$RUNNER_TEMP/RevLab.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export"
 

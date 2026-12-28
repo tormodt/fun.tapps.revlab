@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FiringOrder"
+rootProject.name = "RevLab"
 include(":app")

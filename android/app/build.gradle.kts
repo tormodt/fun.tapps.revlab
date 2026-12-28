@@ -5,16 +5,16 @@ plugins {
 }
 
 android {
-    namespace = "fun.tapps.firingorder"
+    namespace = "fun.tapps.revlab"
     compileSdk = 35
     ndkVersion = "27.2.12479018"
 
     defaultConfig {
-        applicationId = "fun.tapps.firingorder"
+        applicationId = "fun.tapps.revlab"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.1.4"
+        versionCode = 6
+        versionName = "0.2.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -32,12 +32,12 @@ android {
         create("mobile") {
             dimension = "formFactor"
             minSdk = 26
-            versionCode = 5
+            versionCode = 6
         }
         create("automotive") {
             dimension = "formFactor"
             minSdk = 29
-            versionCode = 10005
+            versionCode = 10006
         }
     }
 

@@ -1,14 +1,14 @@
-package `fun`.tapps.firingorder
+package `fun`.tapps.revlab
 
 import android.app.Application
 import android.view.KeyEvent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import `fun`.tapps.firingorder.audio.EngineMetadata
-import `fun`.tapps.firingorder.audio.NativeEngineBridge
-import `fun`.tapps.firingorder.audio.TelemetrySnapshot
-import `fun`.tapps.firingorder.auto.SpeedFollower
-import `fun`.tapps.firingorder.auto.VehicleSpeedSource
+import `fun`.tapps.revlab.audio.EngineMetadata
+import `fun`.tapps.revlab.audio.NativeEngineBridge
+import `fun`.tapps.revlab.audio.TelemetrySnapshot
+import `fun`.tapps.revlab.auto.SpeedFollower
+import `fun`.tapps.revlab.auto.VehicleSpeedSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -470,7 +470,7 @@ class FiringOrderViewModel(application: Application) : AndroidViewModel(applicat
             .replace(Regex("[^a-z0-9]+"), "_")
             .trim('_')
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val file = File(dir, "firing_order_${engineSlug}_$stamp.wav")
+        val file = File(dir, "revlab_${engineSlug}_$stamp.wav")
         if (NativeEngineBridge.nativeStartRecording(file.absolutePath)) {
             activeRecordingFile = file
             _uiState.update { it.copy(isRecording = true) }

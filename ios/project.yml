@@ -1,4 +1,4 @@
-name: FiringOrder
+name: RevLab
 options:
   bundleIdPrefix: fun.tapps
   deploymentTarget:
@@ -17,11 +17,11 @@ settings:
       - "-fno-math-errno"
       - "-fno-trapping-math"
     TARGETED_DEVICE_FAMILY: "1,2"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "2"
 
 targets:
-  FiringOrder:
+  RevLab:
     type: application
     platform: iOS
     deploymentTarget: "16.0"
@@ -36,8 +36,8 @@ targets:
         basedOnDependencyAnalysis: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: fun.tapps.firingorder
-        PRODUCT_NAME: FiringOrder
+        PRODUCT_BUNDLE_IDENTIFIER: fun.tapps.revlab
+        PRODUCT_NAME: RevLab
         INFOPLIST_FILE: FiringOrder/Info.plist
         SWIFT_OBJC_BRIDGING_HEADER: FiringOrder/Native/FiringOrder-Bridging-Header.h
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -47,15 +47,15 @@ targets:
       - sdk: AudioToolbox.framework
       - sdk: AVFoundation.framework
 
-  FiringOrderTests:
+  RevLabTests:
     type: bundle.unit-test
     platform: iOS
     deploymentTarget: "16.0"
     sources:
       - path: FiringOrderTests
     dependencies:
-      - target: FiringOrder
+      - target: RevLab
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: fun.tapps.firingorder.tests
+        PRODUCT_BUNDLE_IDENTIFIER: fun.tapps.revlab.tests
         GENERATE_INFOPLIST_FILE: "YES"

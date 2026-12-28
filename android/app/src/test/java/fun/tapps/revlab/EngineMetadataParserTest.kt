@@ -1,6 +1,6 @@
-package `fun`.tapps.firingorder
+package `fun`.tapps.revlab
 
-import `fun`.tapps.firingorder.audio.EngineMetadata
+import `fun`.tapps.revlab.audio.EngineMetadata
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -71,7 +71,7 @@ class EngineMetadataParserTest {
 
     @Test
     fun speedFollowerIdlesWhenStopped() {
-        val follower = `fun`.tapps.firingorder.auto.SpeedFollower()
+        val follower = `fun`.tapps.revlab.auto.SpeedFollower()
         follower.reset(idleRpm = 800.0)
         val out = follower.update(0.0, 0.04, redline = 7000.0, idle = 800.0, gears = 6, propeller = false)
         assertEquals(0, out.gear)
@@ -81,7 +81,7 @@ class EngineMetadataParserTest {
 
     @Test
     fun speedFollowerClosesThrottleOnDeceleration() {
-        val follower = `fun`.tapps.firingorder.auto.SpeedFollower()
+        val follower = `fun`.tapps.revlab.auto.SpeedFollower()
         follower.reset(idleRpm = 800.0)
         var out = follower.update(80.0, 0.04, redline = 7000.0, idle = 800.0, gears = 6, propeller = false)
         repeat(20) {

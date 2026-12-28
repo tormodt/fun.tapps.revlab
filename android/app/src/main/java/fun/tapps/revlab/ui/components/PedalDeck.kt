@@ -1,4 +1,4 @@
-package `fun`.tapps.firingorder.ui.components
+package `fun`.tapps.revlab.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,7 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import `fun`.tapps.firingorder.ui.theme.FiringColors
+import `fun`.tapps.revlab.ui.theme.FiringColors
 import kotlin.math.roundToInt
 
 @Composable

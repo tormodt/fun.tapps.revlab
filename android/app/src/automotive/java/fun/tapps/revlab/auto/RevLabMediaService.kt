@@ -1,4 +1,4 @@
-package `fun`.tapps.firingorder.auto
+package `fun`.tapps.revlab.auto
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -12,14 +12,14 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.service.media.MediaBrowserService
-import `fun`.tapps.firingorder.audio.EngineMetadata
-import `fun`.tapps.firingorder.audio.NativeEngineBridge
+import `fun`.tapps.revlab.audio.EngineMetadata
+import `fun`.tapps.revlab.audio.NativeEngineBridge
 
 /**
  * Android Automotive OS MediaBrowserService so drivers can switch engines and play/pause
  * safely from the steering wheel and car home screen while driving.
  */
-class FiringOrderMediaService : MediaBrowserService() {
+class RevLabMediaService : MediaBrowserService() {
 
     private lateinit var mediaSession: MediaSession
     private lateinit var speedSource: VehicleSpeedSource
@@ -56,7 +56,7 @@ class FiringOrderMediaService : MediaBrowserService() {
         speedSource = VehicleSpeedSource(this)
         ensureNotificationChannel()
 
-        mediaSession = MediaSession(this, "FiringOrderMediaService").apply {
+        mediaSession = MediaSession(this, "RevLabMediaService").apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() = startEnginePlayback()
                 override fun onPause() = pauseEnginePlayback()
@@ -131,7 +131,7 @@ class FiringOrderMediaService : MediaBrowserService() {
         val meta = MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_MEDIA_ID, "$ITEM_PREFIX${engine.index}")
             .putString(MediaMetadata.METADATA_KEY_TITLE, engine.name)
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, "Firing Order")
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, "Rev Lab · Meenic/firing-order")
             .putString(MediaMetadata.METADATA_KEY_ALBUM, engine.blurb)
             .build()
         mediaSession.setMetadata(meta)
@@ -153,15 +153,15 @@ class FiringOrderMediaService : MediaBrowserService() {
 
     private fun ensureNotificationChannel() {
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        val ch = NotificationChannel(CHANNEL_ID, "Engine Audio", NotificationManager.IMPORTANCE_LOW)
+        val ch = NotificationChannel(CHANNEL_ID, "Rev Lab Engine Audio", NotificationManager.IMPORTANCE_LOW)
         nm.createNotificationChannel(ch)
     }
 
     private fun buildNotification(): Notification {
-        val engineName = engines.getOrNull(currentIndex)?.name ?: "Firing Order"
+        val engineName = engines.getOrNull(currentIndex)?.name ?: "Rev Lab"
         return Notification.Builder(this, CHANNEL_ID)
             .setContentTitle(engineName)
-            .setContentText("Firing Order live engine sound")
+            .setContentText("Rev Lab live engine sound (physics by Meenic/firing-order)")
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setOngoing(true)
             .build()
@@ -176,7 +176,7 @@ class FiringOrderMediaService : MediaBrowserService() {
     companion object {
         private const val ROOT_ID = "engines"
         private const val ITEM_PREFIX = "engine_"
-        private const val CHANNEL_ID = "firing_order_media"
+        private const val CHANNEL_ID = "revlab_media"
         private const val NOTIFICATION_ID = 1001
     }
 }

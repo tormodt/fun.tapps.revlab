@@ -4,27 +4,27 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0e1116" />
-  <title>Firing Order — Architecture, Platforms &amp; Credits</title>
+  <title>Rev Lab — Architecture, Platforms &amp; Credits</title>
   <meta name="description" content="How the sample-free C++17 engine sound simulator runs on WebAssembly, Android, Android Automotive OS, iOS/iPadOS, and Desktop." />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://firingorder.tapps.fun/info.html" />
-  <meta property="og:title" content="Firing Order — Architecture, Platforms &amp; Credits" />
+  <meta property="og:url" content="https://revlab.tapps.fun/info.html" />
+  <meta property="og:title" content="Rev Lab — Architecture, Platforms &amp; Credits" />
   <meta property="og:description" content="25 engines simulated at 96 kHz across WebAssembly, Android, Android Automotive OS, iOS/iPadOS, and Desktop." />
-  <meta property="og:image" content="https://firingorder.tapps.fun/preview-camaro.jpg" />
+  <meta property="og:image" content="https://revlab.tapps.fun/preview-camaro.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://firingorder.tapps.fun/preview-camaro.jpg" />
+  <meta name="twitter:image" content="https://revlab.tapps.fun/preview-camaro.jpg" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./"><span class="brand-dot"></span>FIRING ORDER</a>
+    <a class="brand" href="./"><span class="brand-dot"></span>REV LAB</a>
     <nav class="nav-links">
       <a href="./">Play</a>
       <a class="active" href="info.html">Architecture &amp; Credits</a>
       <a href="privacy.html">Privacy</a>
-      <a href="https://github.com/tormodt/fun.tapps.firingorder" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/tormodt/fun.tapps.revlab" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </header>
 
@@ -32,7 +32,7 @@
     <figure class="doc-hero">
       <img src="preview-camaro.jpg" alt="Stylized black 2010 Camaro RS/SS with ground effects" width="1200" height="630" />
     </figure>
-    <h1>How Firing Order Works</h1>
+    <h1>How Rev Lab Works</h1>
     <p class="doc-lead">
       Every engine sound is synthesized live from a single pure C++17 physics simulation (<code>firing-order.cpp</code>)
       running <strong>96,000 times per second</strong> — with <strong>zero audio samples</strong> and
@@ -41,7 +41,7 @@
 
     <div class="btn-row">
       <a class="link-btn primary" href="./">Play in Browser (WASM)</a>
-      <a class="link-btn" href="https://github.com/tormodt/fun.tapps.firingorder/releases/tag/android-v0.1.4" target="_blank" rel="noopener">Android &amp; Automotive Downloads</a>
+      <a class="link-btn" href="https://github.com/tormodt/fun.tapps.revlab/releases/tag/android-v0.1.4" target="_blank" rel="noopener">Android &amp; Automotive Downloads</a>
       <a class="link-btn" href="https://github.com/Meenic/firing-order" target="_blank" rel="noopener">Original Repo (Meenic/firing-order)</a>
     </div>
 
@@ -76,7 +76,7 @@
       <div class="info-card">
         <span class="tag">ANDROID · NDK + AAUDIO</span>
         <h3>Android Phone &amp; Tablet</h3>
-        <p>Native Kotlin + Jetpack Compose UI (<code>fun.tapps.firingorder</code>, API 26+) bridged via JNI to C++17 compiled with <code>-O3 -fno-math-errno -fno-trapping-math</code>. A dedicated high-priority producer thread (<code>nice -19</code>) feeds an <strong>83 ms lock-free FIFO</strong> consumed by <strong>AAudio</strong> (<code>PERFORMANCE_MODE_NONE</code>), with dynamic <strong>ADPF</strong> hints to keep rendering on BIG CPU cores.</p>
+        <p>Native Kotlin + Jetpack Compose UI (<code>fun.tapps.revlab</code>, API 26+) bridged via JNI to C++17 compiled with <code>-O3 -fno-math-errno -fno-trapping-math</code>. A dedicated high-priority producer thread (<code>nice -19</code>) feeds an <strong>83 ms lock-free FIFO</strong> consumed by <strong>AAudio</strong> (<code>PERFORMANCE_MODE_NONE</code>), with dynamic <strong>ADPF</strong> hints to keep rendering on BIG CPU cores.</p>
       </div>
       <div class="info-card">
         <span class="tag">ANDROID AUTOMOTIVE OS</span>
@@ -86,7 +86,7 @@
       <div class="info-card">
         <span class="tag">iOS / iPadOS · SWIFTUI</span>
         <h3>iPhone &amp; iPad</h3>
-        <p>Universal SwiftUI + UIKit app (<code>fun.tapps.firingorder</code>, iOS 16+) bridged through Objective-C++ to <strong>AudioToolbox RemoteIO</strong> and <code>AVAudioSession</code> (<code>.playback</code>). A <code>QOS_CLASS_USER_INTERACTIVE</code> render thread feeds the same 83 ms lock-free FIFO with ARM64 denormal flush-to-zero and route-change recovery. Pedals use custom multi-touch <code>UIView</code>s.</p>
+        <p>Universal SwiftUI + UIKit app (<code>fun.tapps.revlab</code>, iOS 16+) bridged through Objective-C++ to <strong>AudioToolbox RemoteIO</strong> and <code>AVAudioSession</code> (<code>.playback</code>). A <code>QOS_CLASS_USER_INTERACTIVE</code> render thread feeds the same 83 ms lock-free FIFO with ARM64 denormal flush-to-zero and route-change recovery. Pedals use custom multi-touch <code>UIView</code>s.</p>
       </div>
       <div class="info-card">
         <span class="tag">DESKTOP · CLI</span>
@@ -97,9 +97,9 @@
 
     <h2>Downloads</h2>
     <ul>
-      <li><strong>Android (Phone &amp; Tablet, v0.1.4):</strong> <a href="https://github.com/tormodt/fun.tapps.firingorder/releases/download/android-v0.1.4/firing-order-android-android-v0.1.4.apk">APK (direct sideload)</a> · <a href="https://github.com/tormodt/fun.tapps.firingorder/releases/download/android-v0.1.4/firing-order-android-android-v0.1.4.aab">AAB (Google Play)</a></li>
-      <li><strong>Android Automotive OS (v0.1.4):</strong> <a href="https://github.com/tormodt/fun.tapps.firingorder/releases/download/android-v0.1.4/firing-order-automotive-android-v0.1.4.apk">APK (direct sideload)</a> · <a href="https://github.com/tormodt/fun.tapps.firingorder/releases/download/android-v0.1.4/firing-order-automotive-android-v0.1.4.aab">AAB (Google Play)</a></li>
-      <li><strong>iOS &amp; iPadOS:</strong> <a href="https://github.com/tormodt/fun.tapps.firingorder/releases" target="_blank" rel="noopener">GitHub Releases (unsigned IPA / TestFlight workflow)</a></li>
+      <li><strong>Android (Phone &amp; Tablet, v0.1.4):</strong> <a href="https://github.com/tormodt/fun.tapps.revlab/releases/download/android-v0.1.4/firing-order-android-android-v0.1.4.apk">APK (direct sideload)</a> · <a href="https://github.com/tormodt/fun.tapps.revlab/releases/download/android-v0.1.4/firing-order-android-android-v0.1.4.aab">AAB (Google Play)</a></li>
+      <li><strong>Android Automotive OS (v0.1.4):</strong> <a href="https://github.com/tormodt/fun.tapps.revlab/releases/download/android-v0.1.4/firing-order-automotive-android-v0.1.4.apk">APK (direct sideload)</a> · <a href="https://github.com/tormodt/fun.tapps.revlab/releases/download/android-v0.1.4/firing-order-automotive-android-v0.1.4.aab">AAB (Google Play)</a></li>
+      <li><strong>iOS &amp; iPadOS:</strong> <a href="https://github.com/tormodt/fun.tapps.revlab/releases" target="_blank" rel="noopener">GitHub Releases (unsigned IPA / TestFlight workflow)</a></li>
       <li><strong>Desktop (Windows / macOS / Linux):</strong> <a href="https://github.com/Meenic/firing-order/releases/latest" target="_blank" rel="noopener">Original Meenic/firing-order releases</a></li>
     </ul>
 
@@ -108,8 +108,8 @@
       The entire engine physics simulator and all 25 engine definitions were originally created by
       <strong>Meenic</strong> in <a href="https://github.com/Meenic/firing-order" target="_blank" rel="noopener">Meenic/firing-order</a>
       and are released under the MIT License. The WebAssembly, Android, Android Automotive OS, and iOS/iPadOS ports
-      in <a href="https://github.com/tormodt/fun.tapps.firingorder" target="_blank" rel="noopener">tormodt/fun.tapps.firingorder</a>
-      are maintained by <strong>Tapps (<code>fun.tapps.firingorder</code>)</strong> and keep the original simulation file untouched.
+      in <a href="https://github.com/tormodt/fun.tapps.revlab" target="_blank" rel="noopener">tormodt/fun.tapps.revlab</a>
+      are maintained by <strong>Tapps (<code>fun.tapps.revlab</code>)</strong> and keep the original simulation file untouched.
     </p>
     <div class="code-box">MIT License
 

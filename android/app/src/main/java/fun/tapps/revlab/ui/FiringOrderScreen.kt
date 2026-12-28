@@ -1,4 +1,4 @@
-package `fun`.tapps.firingorder.ui
+package `fun`.tapps.revlab.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,11 +25,13 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -39,8 +41,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,19 +54,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import `fun`.tapps.firingorder.FiringOrderUiState
-import `fun`.tapps.firingorder.FiringOrderViewModel
-import `fun`.tapps.firingorder.PedalMixer
-import `fun`.tapps.firingorder.TelemetryUiState
-import `fun`.tapps.firingorder.audio.EngineMetadata
-import `fun`.tapps.firingorder.ui.components.EngineList
-import `fun`.tapps.firingorder.ui.components.InstrumentCluster
-import `fun`.tapps.firingorder.ui.components.PedalDeck
-import `fun`.tapps.firingorder.ui.theme.FiringColors
+import `fun`.tapps.revlab.FiringOrderUiState
+import `fun`.tapps.revlab.FiringOrderViewModel
+import `fun`.tapps.revlab.PedalMixer
+import `fun`.tapps.revlab.TelemetryUiState
+import `fun`.tapps.revlab.audio.EngineMetadata
+import `fun`.tapps.revlab.ui.components.EngineList
+import `fun`.tapps.revlab.ui.components.InstrumentCluster
+import `fun`.tapps.revlab.ui.components.PedalDeck
+import `fun`.tapps.revlab.ui.theme.FiringColors
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.roundToInt
 
@@ -75,6 +82,7 @@ fun FiringOrderScreen(
     viewModel: FiringOrderViewModel,
 ) {
     var showEngineSheet by remember { mutableStateOf(false) }
+    var showAboutDialog by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -88,6 +96,7 @@ fun FiringOrderScreen(
                     state = state,
                     telemetryFlow = telemetryFlow,
                     viewModel = viewModel,
+                    onOpenAbout = { showAboutDialog = true },
                 )
             }
             WindowWidthSizeClass.Medium -> {
@@ -96,6 +105,7 @@ fun FiringOrderScreen(
                     telemetryFlow = telemetryFlow,
                     viewModel = viewModel,
                     onOpenGarage = { showEngineSheet = true },
+                    onOpenAbout = { showAboutDialog = true },
                 )
             }
             else -> {
@@ -104,6 +114,7 @@ fun FiringOrderScreen(
                     telemetryFlow = telemetryFlow,
                     viewModel = viewModel,
                     onOpenGarage = { showEngineSheet = true },
+                    onOpenAbout = { showAboutDialog = true },
                 )
             }
         }
@@ -167,6 +178,10 @@ fun FiringOrderScreen(
             }
         }
     }
+
+    if (showAboutDialog) {
+        AboutCreditsDialog(onDismiss = { showAboutDialog = false })
+    }
 }
 
 @Composable
@@ -208,6 +223,7 @@ private fun ExpandedCockpit(
     state: FiringOrderUiState,
     telemetryFlow: StateFlow<TelemetryUiState>,
     viewModel: FiringOrderViewModel,
+    onOpenAbout: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -231,7 +247,7 @@ private fun ExpandedCockpit(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "FIRING ORDER",
+                    text = "REV LAB",
                     style = MaterialTheme.typography.titleLarge,
                     color = FiringColors.TextPrimary,
                 )
@@ -265,6 +281,7 @@ private fun ExpandedCockpit(
                 onPrev = viewModel::prevEngine,
                 onNext = viewModel::nextEngine,
                 onOpenGarage = {},
+                onOpenAbout = onOpenAbout,
                 onToggleRecord = viewModel::toggleRecording,
                 onShareLast = viewModel::shareLastRecording,
             )
@@ -306,6 +323,7 @@ private fun MediumCockpit(
     telemetryFlow: StateFlow<TelemetryUiState>,
     viewModel: FiringOrderViewModel,
     onOpenGarage: () -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -326,6 +344,7 @@ private fun MediumCockpit(
                 onPrev = viewModel::prevEngine,
                 onNext = viewModel::nextEngine,
                 onOpenGarage = onOpenGarage,
+                onOpenAbout = onOpenAbout,
                 onToggleRecord = viewModel::toggleRecording,
                 onShareLast = viewModel::shareLastRecording,
             )
@@ -371,6 +390,7 @@ private fun CompactCockpit(
     telemetryFlow: StateFlow<TelemetryUiState>,
     viewModel: FiringOrderViewModel,
     onOpenGarage: () -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -385,6 +405,7 @@ private fun CompactCockpit(
             onPrev = viewModel::prevEngine,
             onNext = viewModel::nextEngine,
             onOpenGarage = onOpenGarage,
+            onOpenAbout = onOpenAbout,
             onToggleRecord = viewModel::toggleRecording,
             onShareLast = viewModel::shareLastRecording,
         )
@@ -432,6 +453,7 @@ private fun TopEngineBar(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onOpenGarage: () -> Unit,
+    onOpenAbout: () -> Unit,
     onToggleRecord: () -> Unit,
     onShareLast: () -> Unit,
 ) {
@@ -501,6 +523,10 @@ private fun TopEngineBar(
             IconButton(onClick = onShareLast, modifier = Modifier.size(36.dp)) {
                 Icon(Icons.Default.Share, contentDescription = "Share WAV", tint = FiringColors.Cyan)
             }
+        }
+
+        IconButton(onClick = onOpenAbout, modifier = Modifier.size(36.dp)) {
+            Icon(Icons.Default.Info, contentDescription = "About & Credits", tint = FiringColors.TextSecondary)
         }
     }
 }
@@ -725,3 +751,73 @@ private fun ToggleChip(
         )
     }
 }
+
+@Composable
+private fun AboutCreditsDialog(onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    val mitText = """
+        MIT License
+
+        Copyright (c) 2026 Meenic
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+    """.trimIndent()
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = FiringColors.Surface,
+        titleContentColor = FiringColors.TextPrimary,
+        textContentColor = FiringColors.TextSecondary,
+        title = { Text("About Rev Lab", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = "Rev Lab (fun.tapps.revlab) synthesizes 25 engines live at up to 96 kHz with zero audio samples.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = FiringColors.TextPrimary,
+                )
+                Text(
+                    text = "Engine physics simulation originally created by Meenic in Meenic/firing-order (MIT License).",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { uriHandler.openUri("https://github.com/Meenic/firing-order") }) {
+                        Text("Original Repo", color = FiringColors.Cyan)
+                    }
+                    TextButton(onClick = { uriHandler.openUri("https://revlab.tapps.fun/info.html") }) {
+                        Text("Info & Web", color = FiringColors.Cyan)
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(FiringColors.Background)
+                        .border(1.dp, FiringColors.Outline, RoundedCornerShape(10.dp))
+                        .padding(10.dp),
+                ) {
+                    Text(
+                        text = mitText,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        lineHeight = 14.sp,
+                        color = FiringColors.TextSecondary,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close", color = FiringColors.Cyan)
+            }
+        },
+    )
+}
+

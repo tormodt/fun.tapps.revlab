@@ -7,6 +7,7 @@ struct CockpitView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var showGarageSheet = false
+    @State private var showAboutSheet = false
 
     var body: some View {
         GeometryReader { geo in
@@ -79,6 +80,10 @@ struct CockpitView: View {
             }
             .preferredColorScheme(.dark)
         }
+        .sheet(isPresented: $showAboutSheet) {
+            AboutCreditsView()
+                .preferredColorScheme(.dark)
+        }
         .sheet(item: Binding(
             get: { viewModel.shareURL.map { IdentifiableURL(url: $0) } },
             set: { if $0 == nil { viewModel.shareURL = nil } }
@@ -91,7 +96,7 @@ struct CockpitView: View {
         HStack(spacing: 14) {
             VStack(spacing: 8) {
                 HStack {
-                    Text("FIRING ORDER")
+                    Text("REV LAB")
                         .font(.system(size: 18, weight: .bold))
                         .foregroundColor(FiringColors.textPrimary)
                     Spacer()
@@ -257,6 +262,13 @@ struct CockpitView: View {
                         .frame(width: 34, height: 34)
                 }
             }
+
+            Button { showAboutSheet = true } label: {
+                Image(systemName: "info.circle")
+                    .foregroundColor(FiringColors.textSecondary)
+                    .frame(width: 34, height: 34)
+            }
+            .accessibilityLabel("About & Credits")
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 4)
@@ -439,3 +451,63 @@ final class KeyCatcherView: UIView {
         if !handled { super.pressesEnded(presses, with: event) }
     }
 }
+
+private struct AboutCreditsView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private let mitLicense = """
+    MIT License
+
+    Copyright (c) 2026 Meenic
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+    """
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Rev Lab (fun.tapps.revlab) synthesizes 25 engines live at up to 96 kHz with zero audio samples and zero third-party audio libraries.")
+                        .font(.system(size: 14))
+                        .foregroundColor(FiringColors.textPrimary)
+
+                    Text("Engine physics simulation originally created by Meenic in Meenic/firing-order (MIT License).")
+                        .font(.system(size: 13))
+                        .foregroundColor(FiringColors.textSecondary)
+
+                    HStack(spacing: 12) {
+                        Link("Original Repo", destination: URL(string: "https://github.com/Meenic/firing-order")!)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(FiringColors.cyan)
+                        Link("Info & Web", destination: URL(string: "https://revlab.tapps.fun/info.html")!)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(FiringColors.cyan)
+                    }
+
+                    Text(mitLicense)
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundColor(FiringColors.textSecondary)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(FiringColors.surface)
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(FiringColors.outline, lineWidth: 1))
+                        .cornerRadius(10)
+                }
+                .padding(16)
+            }
+            .background(FiringColors.background.ignoresSafeArea())
+            .navigationTitle("About Rev Lab")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}
+

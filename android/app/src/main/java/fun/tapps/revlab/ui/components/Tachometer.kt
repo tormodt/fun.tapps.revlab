@@ -1,4 +1,4 @@
-package `fun`.tapps.firingorder.ui.components
+package `fun`.tapps.revlab.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -27,10 +27,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import `fun`.tapps.firingorder.PedalMixer
-import `fun`.tapps.firingorder.audio.EngineMetadata
-import `fun`.tapps.firingorder.audio.TelemetrySnapshot
-import `fun`.tapps.firingorder.ui.theme.FiringColors
+import `fun`.tapps.revlab.PedalMixer
+import `fun`.tapps.revlab.audio.EngineMetadata
+import `fun`.tapps.revlab.audio.TelemetrySnapshot
+import `fun`.tapps.revlab.ui.theme.FiringColors
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt

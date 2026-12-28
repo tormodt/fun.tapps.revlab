@@ -1,4 +1,4 @@
-package `fun`.tapps.firingorder.auto
+package `fun`.tapps.revlab.auto
 
 import android.annotation.SuppressLint
 import android.content.Context
