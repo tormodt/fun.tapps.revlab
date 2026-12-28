@@ -104,7 +104,7 @@ jobs:
             });
 
             let peak = 0;
-            for (let b = 0; b < 25; b++) {
+            for (let b = 0; b < 400; b++) {
               const outL = new Float32Array(128);
               const outR = new Float32Array(128);
               proc.process([], [[outL, outR]]);
