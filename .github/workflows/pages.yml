@@ -47,6 +47,96 @@ jobs:
           test -f _site/privacy.html
           test -f _site/wasm/firing_order_hq.wasm
           test -f _site/wasm/firing_order_eco.wasm
+          test -f _site/wasm/worklet-processor.js
+          node - <<'JS'
+          const fs = require('fs');
+          const vm = require('vm');
+
+          const code = fs.readFileSync('_site/wasm/worklet-processor.js', 'utf8');
+
+          async function testMode(mode, wasmPath) {
+            const events = [];
+            let ProcessorCls = null;
+            const ctx = vm.createContext({
+              WebAssembly,
+              console,
+              Math, Date, Promise,
+              ArrayBuffer, Uint8Array, Int8Array, Int16Array, Uint16Array,
+              Int32Array, Uint32Array, Float32Array, Float64Array,
+              Error, TypeError, RangeError, Object, String, Number, Boolean, Symbol,
+              sampleRate: 48000,
+              AudioWorkletProcessor: class {
+                constructor() {
+                  this.port = {
+                    onmessage: null,
+                    postMessage: (msg) => events.push(msg),
+                  };
+                }
+              },
+              registerProcessor: (name, cls) => {
+                if (name === 'revlab-processor') ProcessorCls = cls;
+              },
+            });
+            ctx.globalThis = ctx;
+
+            vm.runInContext(code, ctx, { filename: 'worklet-processor.js' });
+            if (!ProcessorCls) throw new Error('revlab-processor was not registered');
+
+            const proc = new ProcessorCls();
+            const wasmBinary = fs.readFileSync(wasmPath);
+            proc.port.onmessage({
+              data: { type: 'init', mode, wasmBinary, engineIndex: 0, volume: 0.85 },
+            });
+
+            for (let i = 0; i < 100 && !events.some((e) => e.type === 'ready' || e.type === 'error'); i++) {
+              await new Promise((r) => setTimeout(r, 10));
+            }
+            const errEv = events.find((e) => e.type === 'error');
+            if (errEv) throw new Error(`${mode} init error: ${errEv.message}`);
+            const ready = events.find((e) => e.type === 'ready');
+            if (!ready) throw new Error(`${mode} did not emit ready`);
+            if (!Array.isArray(ready.engines) || ready.engines.length !== 25) {
+              throw new Error(`${mode} expected 25 engines, got ${ready.engines && ready.engines.length}`);
+            }
+
+            proc.port.onmessage({
+              data: { type: 'pedals', throttle: 0.75, brake: 0, clutch: 0 },
+            });
+
+            let peak = 0;
+            for (let b = 0; b < 25; b++) {
+              const outL = new Float32Array(128);
+              const outR = new Float32Array(128);
+              proc.process([], [[outL, outR]]);
+              for (let i = 0; i < 128; i++) {
+                const vl = outL[i], vr = outR[i];
+                if (!Number.isFinite(vl) || !Number.isFinite(vr)) {
+                  throw new Error(`${mode} emitted non-finite audio sample at block ${b}, idx ${i}`);
+                }
+                if (Math.abs(vl) > peak) peak = Math.abs(vl);
+                if (Math.abs(vr) > peak) peak = Math.abs(vr);
+              }
+            }
+
+            const telems = events.filter((e) => e.type === 'telemetry');
+            const last = telems[telems.length - 1];
+            if (!last || !last.running || !(last.rpm > 800)) {
+              throw new Error(`${mode} invalid telemetry: ${JSON.stringify(last)}`);
+            }
+            if (!(peak > 0.001)) {
+              throw new Error(`${mode} audio peak too low: ${peak}`);
+            }
+            console.log(`OK ${mode}: engines=${ready.engines.length}, rpm=${last.rpm.toFixed(1)}, peak=${peak.toFixed(4)}`);
+          }
+
+          (async () => {
+            await testMode('hq', '_site/wasm/firing_order_hq.wasm');
+            await testMode('eco', '_site/wasm/firing_order_eco.wasm');
+          })().catch((err) => {
+            console.error('WORKLET SMOKE TEST FAILED:', err);
+            process.exit(1);
+          });
+          JS
           ls -lh _site _site/wasm
 
       - uses: actions/upload-pages-artifact@v3

@@ -167,6 +167,7 @@
         <h1>REV LAB</h1>
         <p>25 physically simulated engines running live in your browser via <strong>WebAssembly + AudioWorklet</strong>. Zero audio samples.</p>
         <button id="startAudioBtn" class="start-btn">Start Engine Audio</button>
+        <div id="startStatus" class="start-status" aria-live="polite"></div>
         <div class="start-meta">
           Multi-touch pedals supported (Brake + Gas = Launch Control).<br />
           Original simulation by <a href="https://github.com/Meenic/firing-order" target="_blank" rel="noopener">Meenic/firing-order</a> (MIT).<br />
@@ -176,6 +177,7 @@
     </div>
   </div>
 
+  <script src="sim-core.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -28,7 +28,6 @@ COMMON_FLAGS=(
   -O3 -fno-math-errno -fno-trapping-math -std=c++17
   -s WASM=1
   -s MODULARIZE=1
-  -s EXPORT_ES6=1
   -s ENVIRONMENT=worker
   -s FILESYSTEM=0
   -s ALLOW_MEMORY_GROWTH=1
@@ -52,5 +51,41 @@ emcc "$WEB_DIR/wasm/firing_order_wasm.cpp" \
   "${COMMON_FLAGS[@]}" \
   -s EXPORT_NAME=createFiringOrderEco \
   -o "$OUT_DIR/firing_order_eco.js"
+
+echo "Wrapping JS glue for AudioWorkletGlobalScope and assembling worklet-processor.js..."
+python3 - "$OUT_DIR" "$WEB_DIR/public" <<'PY'
+import sys
+from pathlib import Path
+
+out_dir = Path(sys.argv[1])
+pub_dir = Path(sys.argv[2])
+
+shim = (
+    'if (typeof globalThis.self === "undefined") {\n'
+    '  globalThis.self = { location: { href: "" } };\n'
+    '}\n'
+)
+
+for name, sym in [
+    ("firing_order_hq.js", "createFiringOrderHq"),
+    ("firing_order_eco.js", "createFiringOrderEco"),
+]:
+    p = out_dir / name
+    code = p.read_text(encoding="utf-8")
+    if "import.meta" in code or "export default" in code:
+        sys.stderr.write(f"ERROR: Unexpected ESM syntax found in {p}\n")
+        sys.exit(1)
+    wrapped = f"{shim}{code}\nglobalThis.{sym} = {sym};\n"
+    p.write_text(wrapped, encoding="utf-8")
+
+bundle = "\n;\n".join([
+    shim,
+    (out_dir / "firing_order_hq.js").read_text(encoding="utf-8"),
+    (out_dir / "firing_order_eco.js").read_text(encoding="utf-8"),
+    (pub_dir / "sim-core.js").read_text(encoding="utf-8"),
+    (pub_dir / "audio-worklet.js").read_text(encoding="utf-8"),
+])
+(out_dir / "worklet-processor.js").write_text(bundle, encoding="utf-8")
+PY
 
 ls -lh "$OUT_DIR"

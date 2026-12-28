@@ -3,7 +3,13 @@ const $ = (id) => document.getElementById(id);
 const state = {
   audioCtx: null,
   worklet: null,
+  scriptNode: null,
+  fallbackCore: null,
+  transport: null,
   ready: false,
+  hasStartedOnce: false,
+  pendingReadyResolve: null,
+  pendingReadyReject: null,
   mode: 'hq',
   engines: [],
   selectedIndex: 0,
@@ -33,6 +39,7 @@ const state = {
 
 const MIC_LABELS = ['OUTSIDE', 'ENGINE BAY', 'CABIN'];
 const wasmCache = { hq: null, eco: null };
+const loadedScripts = new Set();
 
 // Build 32 LED RPM segments once
 const rpmBar = $('rpmBar');
@@ -42,6 +49,13 @@ for (let i = 0; i < 32; i++) {
   el.className = 'rpm-seg';
   rpmBar.appendChild(el);
   rpmSegs.push(el);
+}
+
+function setStartStatus(text, isError = false) {
+  const el = $('startStatus');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('error', Boolean(isError));
 }
 
 function showBanner(text, isError = false) {
@@ -128,7 +142,11 @@ function syncEngineHeader() {
 }
 
 function post(msg) {
-  if (state.worklet) state.worklet.port.postMessage(msg);
+  if (state.transport === 'worklet' && state.worklet) {
+    state.worklet.port.postMessage(msg);
+  } else if (state.transport === 'script' && state.fallbackCore) {
+    state.fallbackCore.handleCommand(msg, state.audioCtx ? state.audioCtx.sampleRate : 48000);
+  }
 }
 
 function pushPedals() {
@@ -154,6 +172,57 @@ function selectEngine(index) {
   renderEngineLists();
 }
 
+function loadScriptOnce(src) {
+  if (loadedScripts.has(src)) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = () => {
+      loadedScripts.add(src);
+      resolve();
+    };
+    s.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.appendChild(s);
+  });
+}
+
+function cleanupWorklet() {
+  if (state.worklet) {
+    try { state.worklet.disconnect(); } catch {}
+    state.worklet = null;
+  }
+  if (state.pendingReadyReject) {
+    state.pendingReadyReject(new Error('Worklet cancelled'));
+    state.pendingReadyResolve = null;
+    state.pendingReadyReject = null;
+  }
+}
+
+function waitForWorkletReady(timeoutMs = 5000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      if (state.pendingReadyReject) {
+        state.pendingReadyResolve = null;
+        state.pendingReadyReject = null;
+        reject(new Error(`AudioWorklet init timed out after ${timeoutMs} ms`));
+      }
+    }, timeoutMs);
+    state.pendingReadyResolve = (val) => {
+      clearTimeout(timer);
+      state.pendingReadyResolve = null;
+      state.pendingReadyReject = null;
+      resolve(val);
+    };
+    state.pendingReadyReject = (err) => {
+      clearTimeout(timer);
+      state.pendingReadyResolve = null;
+      state.pendingReadyReject = null;
+      reject(err);
+    };
+  });
+}
+
 async function fetchWasm(mode) {
   if (wasmCache[mode]) return wasmCache[mode];
   const url = mode === 'eco' ? 'wasm/firing_order_eco.wasm' : 'wasm/firing_order_hq.wasm';
@@ -167,7 +236,7 @@ async function initMode(mode) {
   const bytes = await fetchWasm(mode);
   const copy = bytes.slice(0);
   state.ready = false;
-  post({
+  const payload = {
     type: 'init',
     mode,
     wasmBinary: copy,
@@ -177,36 +246,130 @@ async function initMode(mode) {
     autoGear: state.autoGear,
     traction: state.traction,
     autoDrive: state.autoDrive,
-  });
+  };
+  if (state.transport === 'worklet' && state.worklet) {
+    const readyP = waitForWorkletReady(5000);
+    state.worklet.port.postMessage(payload);
+    await readyP;
+  } else if (state.transport === 'script' && state.fallbackCore) {
+    await state.fallbackCore.init(payload, state.audioCtx.sampleRate);
+  } else {
+    throw new Error('No audio engine transport initialized');
+  }
+}
+
+async function startWithWorklet(mode) {
+  if (!state.audioCtx.audioWorklet) {
+    throw new Error('AudioWorklet unavailable in this browser context');
+  }
+  if (!state.worklet) {
+    await state.audioCtx.audioWorklet.addModule('wasm/worklet-processor.js');
+    state.worklet = new AudioWorkletNode(state.audioCtx, 'revlab-processor', {
+      numberOfInputs: 0,
+      numberOfOutputs: 1,
+      outputChannelCount: [2],
+    });
+    state.worklet.port.onmessage = (e) => onWorkletMessage(e.data);
+    state.worklet.onprocessorerror = (ev) => {
+      const msg = ev && ev.message ? ev.message : 'AudioWorklet processor error';
+      if (state.pendingReadyReject) {
+        state.pendingReadyReject(new Error(msg));
+      } else {
+        showBanner(msg, true);
+      }
+    };
+    state.worklet.connect(state.audioCtx.destination);
+  }
+  state.transport = 'worklet';
+  await initMode(mode);
+}
+
+async function startWithScriptProcessor(mode) {
+  if (typeof state.audioCtx.createScriptProcessor !== 'function') {
+    throw new Error('ScriptProcessorNode fallback is unavailable');
+  }
+  if (typeof globalThis.RevLabSimCore !== 'function') {
+    throw new Error('RevLabSimCore failed to load');
+  }
+  await Promise.all([
+    loadScriptOnce('wasm/firing_order_hq.js'),
+    loadScriptOnce('wasm/firing_order_eco.js'),
+  ]);
+  if (!state.fallbackCore) {
+    state.fallbackCore = new globalThis.RevLabSimCore((msg) => onWorkletMessage(msg));
+  }
+  if (!state.scriptNode) {
+    state.scriptNode = state.audioCtx.createScriptProcessor(1024, 0, 2);
+    state.scriptNode.onaudioprocess = (ev) => {
+      const outL = ev.outputBuffer.getChannelData(0);
+      const outR = ev.outputBuffer.getChannelData(1);
+      state.fallbackCore.process(outL, outR, state.audioCtx.sampleRate);
+    };
+    state.scriptNode.connect(state.audioCtx.destination);
+  }
+  state.transport = 'script';
+  await initMode(mode);
 }
 
 async function startAudio() {
   const btn = $('startAudioBtn');
   btn.disabled = true;
   btn.textContent = 'Loading WebAssembly…';
+  setStartStatus('Initializing audio…');
   try {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch {}
+
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) throw new Error('Web Audio API is not supported in this browser');
     if (!state.audioCtx) {
-      state.audioCtx = new AudioCtx({ sampleRate: 48000, latencyHint: 'playback' });
+      try {
+        state.audioCtx = new AudioCtx({ sampleRate: 48000, latencyHint: 'playback' });
+      } catch {
+        state.audioCtx = new AudioCtx();
+      }
     }
-    if (state.audioCtx.state === 'suspended') {
+
+    // Unlock iOS Safari audio synchronously inside the user gesture before any await
+    const resumeP = state.audioCtx.resume();
+    try {
+      const silent = state.audioCtx.createBuffer(1, 1, state.audioCtx.sampleRate);
+      const src = state.audioCtx.createBufferSource();
+      src.buffer = silent;
+      src.connect(state.audioCtx.destination);
+      src.start(0);
+    } catch {}
+    await resumeP;
+
+    setStartStatus('Fetching WebAssembly engine…');
+    await fetchWasm(state.mode);
+
+    let usedFallback = false;
+    try {
+      setStartStatus('Starting AudioWorklet engine…');
+      await startWithWorklet(state.mode);
+    } catch (workletErr) {
+      console.warn('AudioWorklet failed, falling back to ScriptProcessorNode:', workletErr);
+      cleanupWorklet();
+      usedFallback = true;
+      setStartStatus('AudioWorklet unavailable — using compatibility mode…');
+      await startWithScriptProcessor(state.mode);
+    }
+
+    if (state.audioCtx.state !== 'running') {
       await state.audioCtx.resume();
     }
-    if (!state.worklet) {
-      await state.audioCtx.audioWorklet.addModule('audio-worklet.js');
-      state.worklet = new AudioWorkletNode(state.audioCtx, 'firing-order-processor', {
-        numberOfInputs: 0,
-        numberOfOutputs: 1,
-        outputChannelCount: [2],
-      });
-      state.worklet.port.onmessage = (e) => onWorkletMessage(e.data);
-      state.worklet.connect(state.audioCtx.destination);
+    if (usedFallback) {
+      showBanner(`Running in compatibility mode (${state.audioCtx.sampleRate} Hz out)`);
     }
-    await initMode(state.mode);
   } catch (err) {
+    console.error('Rev Lab start error:', err);
     btn.disabled = false;
     btn.textContent = 'Retry Engine Audio';
-    showBanner(`Audio init error: ${err.message}`, true);
+    const message = err && err.message ? err.message : String(err);
+    setStartStatus(`Error: ${message}`, true);
+    showBanner(`Audio init error: ${message}`, true);
   }
 }
 
@@ -220,12 +383,26 @@ function onWorkletMessage(msg) {
     renderEngineLists();
     updateChips();
     $('startOverlay').classList.add('hidden');
-    pushPedals();
+    setStartStatus('');
+    if (!state.hasStartedOnce) {
+      state.hasStartedOnce = true;
+      state.blipUntil = performance.now() + 350;
+      pushPedals();
+      setTimeout(pushPedals, 370);
+    } else {
+      pushPedals();
+    }
+    if (state.pendingReadyResolve) state.pendingReadyResolve(msg);
     showBanner(msg.mode === 'eco' ? `ECO 48 kHz ready (${msg.outRate} Hz out)` : `HQ 96 kHz ready (${msg.outRate} Hz out)`);
   } else if (msg.type === 'error') {
-    showBanner(`WASM error: ${msg.message}`, true);
-    $('startAudioBtn').disabled = false;
-    $('startAudioBtn').textContent = 'Retry Engine Audio';
+    if (state.pendingReadyReject) {
+      state.pendingReadyReject(new Error(msg.message));
+    } else {
+      setStartStatus(`WASM error: ${msg.message}`, true);
+      showBanner(`WASM error: ${msg.message}`, true);
+      $('startAudioBtn').disabled = false;
+      $('startAudioBtn').textContent = 'Retry Engine Audio';
+    }
   } else if (msg.type === 'telemetry') {
     updateCluster(msg);
   } else if (msg.type === 'recChunk') {
