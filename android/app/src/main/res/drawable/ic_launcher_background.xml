@@ -4,13 +4,37 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Deep midnight background -->
     <path
-        android:fillColor="#0E1116"
+        android:fillColor="#050A18"
         android:pathData="M0,0h108v108h-108z" />
+    <!-- Subtle center ambient glow -->
     <path
-        android:fillColor="#171C24"
+        android:fillColor="#0B1736"
+        android:fillAlpha="0.85"
         android:pathData="M54,14 A40,40 0 1,1 53.99,14 Z" />
+    <!-- Faint cyan telemetry grid -->
     <path
-        android:fillColor="#283140"
-        android:pathData="M54,16 A38,38 0 1,0 54,92 A38,38 0 1,0 54,16 Z M54,18.5 A35.5,35.5 0 1,1 54,89.5 A35.5,35.5 0 1,1 54,18.5 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M18,0 V108 M36,0 V108 M54,0 V108 M72,0 V108 M90,0 V108 M0,18 H108 M0,36 H108 M0,54 H108 M0,72 H108 M0,90 H108"
+        android:strokeWidth="0.6"
+        android:strokeColor="#22D3EE"
+        android:strokeAlpha="0.10" />
+    <!-- Soft outer cyan halo -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,24 A30,30 0 1,1 53.99,24 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#22D3EE"
+        android:strokeAlpha="0.24" />
+    <!-- Dark glass dial circle -->
+    <path
+        android:fillColor="#071024"
+        android:pathData="M54,24 A30,30 0 1,1 53.99,24 Z" />
+    <!-- Crisp neon cyan rim -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,24 A30,30 0 1,1 53.99,24 Z"
+        android:strokeWidth="1.6"
+        android:strokeColor="#22D3EE" />
 </vector>

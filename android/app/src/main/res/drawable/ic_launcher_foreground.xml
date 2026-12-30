@@ -4,47 +4,103 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Tachometer green arc -->
+    <!-- Segmented neon RPM arcs (center 54,54; radius 23 inside safe zone) -->
+    <!-- Cyan zone -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M31.4,72.6 A29,29 0 0,1 62,26.1"
-        android:strokeWidth="6"
-        android:strokeColor="#22C55E"
-        android:strokeLineCap="round" />
-    <!-- Amber zone -->
+        android:pathData="M37.74,70.26 A23,23 0 0,1 32.02,60.75"
+        android:strokeWidth="5.4"
+        android:strokeColor="#22D3EE"
+        android:strokeLineCap="butt" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M65.8,27.5 A29,29 0 0,1 77.6,37.8"
-        android:strokeWidth="6"
-        android:strokeColor="#F59E0B"
-        android:strokeLineCap="round" />
-    <!-- Redline zone -->
+        android:pathData="M31.34,58.02 A23,23 0 0,1 31.78,48.05"
+        android:strokeWidth="5.4"
+        android:strokeColor="#2DD4BF"
+        android:strokeLineCap="butt" />
+    <!-- Emerald zone -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M79.6,41.6 A29,29 0 0,1 76.6,72.6"
-        android:strokeWidth="6"
-        android:strokeColor="#EF4444"
-        android:strokeLineCap="round" />
-    <!-- Needle pointing toward high RPM -->
+        android:pathData="M32.68,45.14 A23,23 0 0,1 38.77,36.79"
+        android:strokeWidth="5.4"
+        android:strokeColor="#34D399"
+        android:strokeLineCap="butt" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,54 L73,37"
+        android:pathData="M41.12,35.10 A23,23 0 0,1 50.61,31.25"
+        android:strokeWidth="5.4"
+        android:strokeColor="#4ADE80"
+        android:strokeLineCap="butt" />
+    <!-- Lime & amber zone -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M53.44,31.01 A23,23 0 0,1 63.36,33.01"
+        android:strokeWidth="5.4"
+        android:strokeColor="#A3E635"
+        android:strokeLineCap="butt" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M65.94,34.33 A23,23 0 0,1 73.11,41.21"
+        android:strokeWidth="5.4"
+        android:strokeColor="#FBBF24"
+        android:strokeLineCap="butt" />
+    <!-- Orange & hot pink/red zone (up to needle) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M74.63,43.76 A23,23 0 0,1 76.99,53.45"
+        android:strokeWidth="5.4"
+        android:strokeColor="#FB923C"
+        android:strokeLineCap="butt" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M76.92,56.34 A23,23 0 0,1 74.68,64.08"
+        android:strokeWidth="5.4"
+        android:strokeColor="#FB7185"
+        android:strokeLineCap="butt" />
+    <!-- Dimmed redline zone past needle -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M73.50,66.20 A23,23 0 0,1 70.26,70.26"
+        android:strokeWidth="5.4"
+        android:strokeColor="#4C1D2E"
+        android:strokeLineCap="butt" />
+
+    <!-- Neon soundwave across lower dial opening -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M40,72 L44,72 L46.5,67.5 L50,76 L54,66.5 L58,76 L61.5,68 L64,72 L68,72"
         android:strokeWidth="4.2"
-        android:strokeColor="#F8FAFC"
-        android:strokeLineCap="round" />
-    <!-- Center cap -->
-    <path
-        android:fillColor="#38BDF8"
-        android:pathData="M54,48 A6,6 0 1,1 53.99,48 Z" />
-    <path
-        android:fillColor="#0E1116"
-        android:pathData="M54,51 A3,3 0 1,1 53.99,51 Z" />
-    <!-- Spark / exhaust pulse line -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M42,74 L47,74 L50,68 L54,79 L58,70 L61,74 L66,74"
-        android:strokeWidth="2.6"
-        android:strokeColor="#38BDF8"
+        android:strokeColor="#A855F7"
+        android:strokeAlpha="0.40"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M40,72 L44,72 L46.5,67.5 L50,76 L54,66.5"
+        android:strokeWidth="2.4"
+        android:strokeColor="#22D3EE"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,66.5 L58,76 L61.5,68 L64,72 L68,72"
+        android:strokeWidth="2.4"
+        android:strokeColor="#F472B6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Crisp white tapered needle pointing toward high RPM (~82%) -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M50.5,52.8 L73.5,58.2 L74.2,59.0 L73.1,59.5 L49.9,55.8 Z" />
+
+    <!-- Glowing cyan center hub -->
+    <path
+        android:fillColor="#060E20"
+        android:pathData="M54,48 A6,6 0 1,1 53.99,48 Z"
+        android:strokeWidth="2.2"
+        android:strokeColor="#22D3EE" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,52 A2,2 0 1,1 53.99,52 Z" />
 </vector>
