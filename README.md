@@ -1,3 +1,17 @@
+# Rev Lab (Firing Order)
+
+Multi-platform **Rev Lab** port (WebAssembly/AudioWorklet, Android, Android Automotive OS, and iOS/iPadOS) of [Meenic/firing-order](https://github.com/Meenic/firing-order) (MIT License) by **[Tapps.fun](https://tapps.fun/)**.
+
+## Live on Tapps.fun
+
+- **Web App (96 kHz / 48 kHz AudioWorklet):** [https://revlab.tapps.fun/](https://revlab.tapps.fun/)
+- **Guide & Architecture Overview:** [https://tapps.fun/games/revlab/](https://tapps.fun/games/revlab/)
+- **Android & Car APK Releases:** [https://github.com/tormodt/fun.tapps.revlab/releases/latest](https://github.com/tormodt/fun.tapps.revlab/releases/latest)
+- **Technical Blog Post:** [https://tapps.fun/blog/rev-lab-96khz-wasm-engine-audio.html](https://tapps.fun/blog/rev-lab-96khz-wasm-engine-audio.html)
+- **All Tapps Games & Apps:** [https://tapps.fun/](https://tapps.fun/)
+
+---
+
 # Firing Order
 
 Engines you can drive from your terminal. Every sound is simulated live in C++, with no audio samples and no third-party libraries.
