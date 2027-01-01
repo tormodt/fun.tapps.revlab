@@ -1,0 +1,16 @@
+Rev Lab lets you drive 25 real-time combustion engines right on your iPhone and iPad. Every sound is synthesized live in pure C++17 at up to 96 kHz using AudioToolbox RemoteIO — with zero audio samples and zero third-party audio libraries.
+
+Every cylinder, valve, header, muffler, and tailpipe pressure wave is simulated live in real time. The V8 burble comes directly from its firing order, and the boxer rumble comes from unequal-length headers.
+
+KEY FEATURES
+- 25 Simulated Engines: Muscle V8, Exotic V10, Grand Prix V10, Grand Tourer V12, Cosworth GMA V12, Turbo Straight-six, Rally Five-cylinder, 1.9 TDI, Superbike Four, Twin-rotor Rotary, Semi-truck Diesel, Radial Aircraft, Fighter-plane V12, and more.
+- Adaptive Cockpit for iPhone & iPad: Responsive dark instrument cluster with tachometer, shift lights, g-meter, and gear readout.
+- UIKit Multi-Touch Pedals: Hold throttle, brake, and clutch at the same time — complete with Launch Control in first gear.
+- HQ 96 kHz & ECO 48 kHz Modes: Toggle between full fidelity and lighter battery load on the fly.
+- Live Microphone Positions: Switch between Outside, Engine Bay, and Cabin acoustic perspectives.
+- WAV Recording & Sharing: Record exhaust runs straight to WAV and share them via the iOS share sheet.
+- Hardware Keyboard Support: Drive directly from an iPad keyboard (W/S/V/Space/Z/X/G).
+
+PRIVACY & CREDITS
+- Zero ads, zero tracking, zero accounts, and zero data collected.
+- Universal iOS & iPadOS port of the open-source MIT project Meenic/firing-order, keeping the original C++17 simulation untouched.

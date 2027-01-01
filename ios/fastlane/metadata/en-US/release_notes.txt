@@ -1,0 +1,1 @@
+Initial TestFlight release (v0.2.0) for iPhone and iPad with 25 live C++ simulated engines, HQ 96 kHz / ECO 48 kHz modes, multi-touch pedals, and WAV recording.

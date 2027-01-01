@@ -1,0 +1,1 @@
+Første TestFlight-utgave (v0.2.0) for iPhone og iPad med 25 sanntidssimulerte C++-motorer, HQ 96 kHz / ECO 48 kHz, multi-touch-pedaler og WAV-opptak.

@@ -1,0 +1,16 @@
+Rev Lab simulates 25 real-time combustion engines using pure C++17 waveguide physics at up to 96 kHz — with zero audio samples and zero third-party audio libraries.
+
+Every cylinder, valve, header, muffler, and tailpipe pressure wave is calculated live on your device via Android NDK and low-latency AAudio. That is why the V8 burble comes straight from its firing order and the boxer rumble comes from unequal-length headers.
+
+KEY FEATURES
+• 25 Simulated Engines: Muscle V8, Exotic V10, Grand Prix V10, Grand Tourer V12, Cosworth GMA V12, Turbo Straight-six, Rally Five-cylinder, 1.9 TDI, Superbike Four, Twin-rotor Rotary, Semi-truck Diesel, Radial Aircraft, Fighter-plane V12, and more.
+• Multi-Touch Cockpit & Launch Control: Hold throttle, brake, and clutch simultaneously, shift gears manually or switch to automatic, trigger ignition and cold start, or let Auto-Drive run.
+• HQ 96 kHz & ECO 48 kHz Modes: Run full 96 kHz fidelity or drop to 48 kHz for lighter battery usage.
+• Microphone Positions: Switch live between Outside, Engine Bay, and Cabin acoustic perspectives.
+• Optional Car Speed Mode: Tie RPM and shifts to live vehicle speed on Android Automotive OS (PERF_VEHICLE_SPEED) or GPS speed on phones and tablets. Speed data stays strictly on your device.
+• Android Automotive OS Support: Includes MediaBrowserService support for switching engines safely from steering-wheel controls.
+• WAV Recording & Sharing: Capture live exhaust audio directly to WAV and share clips.
+
+PRIVACY & CREDITS
+• Zero ads, zero analytics, zero accounts, and zero data collected or shared.
+• Multi-platform port of the open-source MIT project Meenic/firing-order, preserving the original C++17 simulation core untouched.

@@ -9,3 +9,8 @@ captures/
 *.hprof
 *.apk
 *.aab
+keystore.properties
+play-service-account.json
+*.jks
+*.keystore
+!dev-sideload.keystore

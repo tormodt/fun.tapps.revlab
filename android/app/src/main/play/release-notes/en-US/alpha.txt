@@ -1,0 +1,1 @@
+Initial Rev Lab release (v0.2.0) with 25 live 96 kHz C++ engines, HQ/ECO sample-rate modes, multi-touch pedals with Launch Control, WAV recording, Car Speed mode, and Android Automotive OS support.

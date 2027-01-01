@@ -1,0 +1,1 @@
+Første utgivelse av Rev Lab (v0.2.0) med 25 sanntidssimulerte 96 kHz C++-motorer, HQ/ECO-modus, multi-touch-pedaler med launch control, WAV-opptak, bilhastighetsmodus og støtte for Android Automotive OS.

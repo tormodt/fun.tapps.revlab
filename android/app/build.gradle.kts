@@ -1,8 +1,24 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.github.triplet.play") version "3.11.0"
 }
+
+val keystorePropsFile = listOf(
+    rootProject.file("keystore.properties"),
+    rootProject.file("../../keystore.properties")
+).firstOrNull { it.exists() }
+
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile != null) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+
+val appVersionName = "0.2.0"
 
 android {
     namespace = "fun.tapps.revlab"
@@ -14,7 +30,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 6
-        versionName = "0.2.0"
+        versionName = appVersionName
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -68,11 +84,29 @@ android {
                 !keyPass.isNullOrBlank() &&
                 file(ksPath).exists()
 
+            val localStorePath = keystoreProps.getProperty("storeFile")?.trim()
+            val localStoreFile = if (!localStorePath.isNullOrBlank() && keystorePropsFile != null) {
+                val candidate = file(localStorePath)
+                if (candidate.isAbsolute) candidate else keystorePropsFile.parentFile.resolve(localStorePath)
+            } else {
+                null
+            }
+            val hasLocalKeystore = localStoreFile != null &&
+                localStoreFile.exists() &&
+                !keystoreProps.getProperty("storePassword").isNullOrBlank() &&
+                !keystoreProps.getProperty("keyAlias").isNullOrBlank() &&
+                !keystoreProps.getProperty("keyPassword").isNullOrBlank()
+
             if (hasSecretKeystore) {
                 storeFile = file(ksPath!!)
                 storePassword = ksPass
                 keyAlias = keyAliasEnv
                 keyPassword = keyPass
+            } else if (hasLocalKeystore) {
+                storeFile = localStoreFile
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
             } else {
                 // Fall back to the persistent dev-sideload keystore (never ephemeral ~/.android/debug.keystore).
                 storeFile = rootProject.file("dev-sideload.keystore")
@@ -90,6 +124,9 @@ android {
         }
         release {
             isMinifyEnabled = false
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
             signingConfig = signingConfigs.getByName("release")
         }
     }
@@ -107,11 +144,32 @@ android {
         compose = true
     }
 
+    playConfigs {
+        register("automotiveRelease") {
+            track.set(providers.gradleProperty("automotivePlayTrack").orElse("automotive:internal"))
+        }
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+}
+
+play {
+    val creds = listOfNotNull(
+        rootProject.file("play-service-account.json"),
+        rootProject.file("../../play-service-account.json"),
+        System.getenv("PLAY_SERVICE_ACCOUNT_JSON")?.takeIf { it.isNotBlank() }?.let { file(it) }
+    ).firstOrNull { it.exists() }
+    enabled.set(creds != null)
+    if (creds != null) {
+        serviceAccountCredentials.set(creds)
+    }
+    defaultToAppBundles.set(true)
+    releaseName.set(appVersionName)
+    track.set(providers.gradleProperty("playTrack").orElse("alpha"))
 }
 
 dependencies {

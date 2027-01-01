@@ -1,0 +1,1 @@
+25 sanntidssimulerte motorer i ren C++17 på opptil 96 kHz — helt uten lydsamples, reklame eller konto, med multi-touch-pedaler og launch control.

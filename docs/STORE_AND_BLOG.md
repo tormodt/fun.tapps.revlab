@@ -3,72 +3,72 @@
 ## Public URLs (for Play Console & App Store Connect)
 
 - **Web App:** https://revlab.tapps.fun/
+- **Guide & Overview:** https://tapps.fun/games/revlab/
 - **Architecture & Credits:** https://revlab.tapps.fun/info.html
 - **Privacy Policy:** https://revlab.tapps.fun/privacy.html
-- **Card Banner (`tapps.fun` 1024×500):** https://revlab.tapps.fun/feature.png
-- **OG Preview (`1200×630`):** https://revlab.tapps.fun/preview-camaro.jpg
-- **Support:** https://github.com/tormodt/fun.tapps.revlab/issues
+- **Support:** https://tapps.fun/contact.html
+- **Feature Banner (`1024×500`):** https://tapps.fun/assets/games/revlab/feature.png
 
-## Google Play Console (Closed Alpha — Phone/Tablet + Automotive)
+## Google Play Console (Mobile + Android Automotive OS)
 
+Metadata, official `data-safety.csv` (zero data collected/shared), release notes, and opaque RGB store graphics live in `android/app/src/main/play/`.
+
+### One-time Console Setup
 1. Create app in Play Console with package ID **`fun.tapps.revlab`** (enable **Google Play App Signing**).
-2. Complete required store declarations:
+2. Complete store declarations:
    - Privacy policy URL: `https://revlab.tapps.fun/privacy.html`
-   - Data safety: no data collected, no data shared (optional location/car speed stays on-device).
+   - Data safety: import `android/app/src/main/play/data-safety.csv` (no data collected, no data shared; optional location/car speed stays on-device).
    - App access / ads / content rating: free, no login, no ads.
-3. Add **Form factors → Android Automotive OS** if publishing the automotive track.
-4. Upload your first `.aab` manually once per track (or configure service account with Release permissions in Play Console → API access).
-   - Note: `dev-sideload.keystore` is only for local/GitHub sideloading. Play Console requires your **shared Upload Keystore**.
-5. Add these **GitHub Secrets** in `tormodt/fun.tapps.revlab` → Settings → Secrets and variables → Actions:
-   - `ANDROID_KEYSTORE_BASE64` (base64 of your shared upload keystore)
-   - `ANDROID_KEYSTORE_PASSWORD`
-   - `ANDROID_KEY_ALIAS`
-   - `ANDROID_KEY_PASSWORD`
-   - `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`
+3. Optional: add **Form factors → Android Automotive OS** to enable the `automotive:internal` track.
+4. Upload the **first** `.aab` manually once per track (Play Console requires the initial upload before API publishing works).
+   - `dev-sideload.keystore` is strictly for local/GitHub sideloading. Play Console requires your **shared Upload Keystore**.
+
+### Option A: Local Gradle Play Publisher (Windows)
+Place your shared `keystore.properties` and `play-service-account.json` either in `android/` or two directories up (`..\..\`, shared across `fun.tapps.*` repos; both are gitignored):
+- `android\publish-metadata.cmd` — uploads listings, contact info, and store graphics (`publishMobileReleaseListing`).
+- `android\publish-release.cmd` — builds & uploads Mobile AAB (`publishMobileReleaseBundle`).
+- `android\publish-release.cmd automotive` — builds & uploads Automotive AAB (`publishAutomotiveReleaseBundle`).
+
+### Option B: GitHub Actions (`android-release.yml`)
+Add these **GitHub Secrets** in `tormodt/fun.tapps.revlab` → Settings → Secrets and variables → Actions, then push an `android-v*` tag:
+- `ANDROID_KEYSTORE_BASE64` (base64 of your shared upload keystore)
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+- `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`
+
+The workflow uploads Mobile to `alpha` (`draft`) and attempts Automotive to `automotive:internal` (`draft`, `continue-on-error: true` until Automotive is enabled in Play Console).
 
 ## Apple App Store Connect & TestFlight (iOS / iPadOS)
 
-1. In Apple Developer Portal, register App ID **`fun.tapps.revlab`** and create:
-   - An **Apple Distribution** certificate (export as `.p12`).
-   - An **App Store** provisioning profile for `fun.tapps.revlab`.
-2. In App Store Connect, create the app (**Rev Lab**, Bundle ID `fun.tapps.revlab`), and create an **App Store Connect API key** (`.p8`, Key ID, Issuer ID).
+Metadata (`en-US`, `no`), screenshots (`1290×2796` iPhone 6.7", `2048×2732` iPad Pro 12.9"), `ios/scripts/sync_asc_metadata.py`, and `codemagic.yaml` are all ready in the repo.
+
+### One-time Console Setup
+1. In Apple Developer Portal, register App ID **`fun.tapps.revlab`** and create an **App Store** provisioning profile (`revlab_app_store`) using your `tapps_dist` distribution certificate.
+2. In App Store Connect, create the app (**Rev Lab**, Bundle ID `fun.tapps.revlab`).
+   - Category: **Entertainment**
    - Privacy policy URL: `https://revlab.tapps.fun/privacy.html`
-   - Support URL: `https://revlab.tapps.fun/info.html`
-3. Add these **GitHub Secrets** in `tormodt/fun.tapps.revlab`:
-   - `APPLE_CERT_P12_BASE64`
-   - `APPLE_CERT_PASSWORD`
-   - `APPLE_PROVISIONING_PROFILE_BASE64`
-   - `APPLE_TEAM_ID`
-   - `APP_STORE_CONNECT_API_KEY_ID`
-   - `APP_STORE_CONNECT_ISSUER_ID`
-   - `APP_STORE_CONNECT_API_KEY_P8`
+   - Support URL: `https://tapps.fun/contact.html`
+   - Marketing URL: `https://revlab.tapps.fun/`
 
-## Blog Draft for `tapps.fun` (Norwegian)
+### Option A: Codemagic (`codemagic.yaml`) — Matches Other `fun.tapps.*` Apps
+1. Connect `tormodt/fun.tapps.revlab` in Codemagic with existing integration `tapps_asc`, certificate `tapps_dist`, and profile `revlab_app_store`.
+2. Optional: paste the numeric Apple App ID into `APP_STORE_APPLE_ID` in `codemagic.yaml` to auto-fetch the latest TestFlight build number.
+3. Push an `ios-v*` tag to trigger `ios-release` (builds & signs `RevLab.ipa`).
+4. Run `ios-sync-metadata` manually once to sync App Store Connect metadata, URLs, TestFlight feedback email, and screenshots.
 
-```markdown
+### Option B: GitHub Actions (`ios-release.yml`)
+Add these **GitHub Secrets** in `tormodt/fun.tapps.revlab` and push an `ios-v*` tag:
+- `APPLE_CERT_P12_BASE64`
+- `APPLE_CERT_PASSWORD`
+- `APPLE_PROVISIONING_PROFILE_BASE64`
+- `APPLE_TEAM_ID`
+- `APP_STORE_CONNECT_API_KEY_ID`
+- `APP_STORE_CONNECT_ISSUER_ID`
+- `APP_STORE_CONNECT_API_KEY_P8`
+
 ---
-title: "Rev Lab — motorsimulator i nettleseren, på mobil og i bilen"
-date: 2026-12-27
-slug: revlab-multiplattform
-image: "https://revlab.tapps.fun/preview-camaro.jpg"
----
 
-![Svart 2010 Camaro RS/SS med ground effect](https://revlab.tapps.fun/preview-camaro.jpg)
+## Blog Draft for `tapps.fun` (Published at `/blog/rev-lab-96khz-wasm-engine-audio.html`)
 
-Jeg har laget **Rev Lab** — en multiplattform-port av den fysikkbaserte motorsimulatoren **Firing Order** (opprinnelig laget av [Meenic](https://github.com/Meenic/firing-order) under MIT-lisens) til nettleser, Android, Android Automotive OS og iOS/iPadOS — med selve C++-kjernen helt urørt.
-
-Ingen lydsamples, ingen tredjeparts lydbiblioteker: hver eneste motor (25 totalt, fra Muscle V8 og 1.9 TDI til Grand Prix V10 og Cosworth GMA V12) simuleres 96 000 ganger i sekundet i sanntid.
-
-- **Prøv rett i nettleseren (WebAssembly + AudioWorklet):** [revlab.tapps.fun](https://revlab.tapps.fun/)
-- **Slik fungerer det på hver plattform:** [revlab.tapps.fun/info.html](https://revlab.tapps.fun/info.html)
-- **Android & Android Automotive OS (APK/AAB):** [GitHub Releases](https://github.com/tormodt/fun.tapps.revlab/releases/tag/android-v0.2.0)
-- **Kildekode:** [tormodt/fun.tapps.revlab](https://github.com/tormodt/fun.tapps.revlab)
-
-### Hva som er bygget
-- **Web (WASM):** ES6 WebAssembly i `AudioWorklet` med `HQ 96k / ECO 48k`-bryter, lineær resampling og multi-touch-pedaler.
-- **Android (telefon & nettbrett):** Kotlin + Jetpack Compose, NDK + AAudio med egen høyprioritets render-tråd (`ADPF`) og 83 ms lock-free FIFO for jevn lyd på mobil.
-- **Android Automotive OS:** Egen `automotive`-build med `MediaBrowserService` for rattkontroller og **Car Speed**-modus (`CarPropertyManager` + GPS-fallback) så motoren følger bilens faktiske fart.
-- **iOS & iPadOS:** SwiftUI + UIKit multi-touch-pedaler koblet til AudioToolbox `RemoteIO`.
-
-Stor takk og cred til [Meenic/firing-order](https://github.com/Meenic/firing-order) for den geniale simulatoren!
-```
+Live article: https://tapps.fun/blog/rev-lab-96khz-wasm-engine-audio.html

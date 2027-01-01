@@ -1,0 +1,1 @@
+25 real-time combustion engines simulated at 96 kHz in pure C++17 — zero audio samples, zero ads, and full multi-touch pedals with Launch Control.

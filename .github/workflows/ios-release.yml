@@ -179,8 +179,15 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export"
 
+          IPA_FILE=$(find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.ipa' | head -n 1)
+          if [ -z "$IPA_FILE" ] || [ ! -f "$IPA_FILE" ]; then
+            echo "Exported IPA not found in $RUNNER_TEMP/export"
+            ls -la "$RUNNER_TEMP/export"
+            exit 1
+          fi
+          echo "Uploading $IPA_FILE to TestFlight..."
           xcrun altool --upload-app \
             --type ios \
-            -f "$RUNNER_TEMP/export/FiringOrder.ipa" \
+            -f "$IPA_FILE" \
             --apiKey "$APP_STORE_CONNECT_API_KEY_ID" \
             --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"

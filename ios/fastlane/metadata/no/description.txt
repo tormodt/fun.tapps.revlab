@@ -1,0 +1,16 @@
+Med Rev Lab kan du kjøre 25 forbrenningsmotorer i sanntid rett på iPhone og iPad. All lyd syntetiseres live i ren C++17 på opptil 96 kHz via AudioToolbox RemoteIO — helt uten innspilte lydsamples og uten tredjeparts lydbiblioteker.
+
+Hver sylinder, ventil, manifold, lyddemper og trykkbølge i eksosanlegget beregnes i sanntid. Derfor kommer V8-brummingen rett fra tenningsrekkefølgen, og bokserlyden fra grenrør med ulik lengde.
+
+NØKKELFUNKSJONER
+- 25 simulerte motorer: Muscle V8, Exotic V10, Grand Prix V10, Grand Tourer V12, Cosworth GMA V12, Turbo rekkesekser, Rally-femmer, 1.9 TDI, Superbike Four, Twin-rotor wankel, lastebildiesel, stjernemotor, jagerfly-V12 m.m.
+- Tilpasset cockpit for iPhone og iPad: Mørkt instrumentpanel med turteller, girlys, g-måler og girvisning.
+- Multi-touch-pedaler: Hold gass, brems og clutch samtidig — med ekte launch control i første gir.
+- HQ 96 kHz- og ECO 48 kHz-modus: Bytt mellom full kvalitet og lavere batteribruk underveis.
+- Mikrofonplassering: Velg mellom Outside, Engine Bay og Cabin i sanntid.
+- WAV-opptak og deling: Ta opp klipp direkte til WAV og del via iOS-delingsarket.
+- Tastaturstøtte på iPad: Kjør direkte med W/S/V/Space/Z/X/G.
+
+PERSONVERN OG KREDITERING
+- Ingen reklame, ingen sporing, ingen konto og ingen data som samles inn.
+- Multiplattform-port av åpen kildekode-prosjektet Meenic/firing-order (MIT-lisens) med den opprinnelige C++17-kjernen urørt.

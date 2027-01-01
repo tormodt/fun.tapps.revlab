@@ -1,0 +1,16 @@
+Rev Lab simulerer 25 forbrenningsmotorer i sanntid med ren C++17-fysikk i opptil 96 kHz — helt uten innspilte lydsamples og uten tredjeparts lydbiblioteker.
+
+Hver sylinder, ventil, manifold, lyddemper og trykkbølge i eksosanlegget beregnes direkte på enheten via Android NDK og AAudio med lav forsinkelse. Derfor kommer V8-brummingen rett fra tenningsrekkefølgen, og bokserlyden fra grenrør med ulik lengde.
+
+NØKKELFUNKSJONER
+• 25 simulerte motorer: Muscle V8, Exotic V10, Grand Prix V10, Grand Tourer V12, Cosworth GMA V12, Turbo rekkesekser, Rally-femmer, 1.9 TDI, Superbike Four, Twin-rotor wankel, lastebildiesel, stjernemotor, jagerfly-V12 m.m.
+• Multi-touch-cockpit og launch control: Hold gass, brems og clutch samtidig, gir manuelt eller bruk automatgir, prøv kaldstart eller la auto-kjøring styre.
+• HQ 96 kHz- og ECO 48 kHz-modus: Velg full lydkvalitet eller lavere batteribruk.
+• Mikrofonplassering: Bytt mellom Outside, Engine Bay og Cabin i sanntid.
+• Valgfri bilhastighetsmodus: Koble turtall og gir til bilens hastighet på Android Automotive OS (PERF_VEHICLE_SPEED) eller GPS på mobil/nettbrett. All hastighetsdata forblir lokalt på enheten.
+• Android Automotive OS: Støtte for bytte av motor direkte fra rattkontrollene via MediaBrowserService.
+• WAV-opptak og deling: Ta opp motorlyden direkte til WAV-fil og del klippene.
+
+PERSONVERN OG KREDITERING
+• Ingen reklame, ingen sporing, ingen brukerkonto og ingen data som samles inn eller deles.
+• Multiplattform-port av åpen kildekode-prosjektet Meenic/firing-order (MIT-lisens) med den opprinnelige C++17-kjernen urørt.

@@ -1,0 +1,78 @@
+workflows:
+  ios-release:
+    name: Rev Lab iOS & iPadOS (TestFlight)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: tapps_asc
+    environment:
+      ios_signing:
+        provisioning_profiles:
+          - revlab_app_store
+        certificates:
+          - tapps_dist
+      xcode: latest
+      vars:
+        BUNDLE_ID: "fun.tapps.revlab"
+        XCODE_PROJECT: "ios/RevLab.xcodeproj"
+        XCODE_SCHEME: "RevLab"
+        APP_STORE_APPLE_ID: ""
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "ios-v*"
+          include: true
+    scripts:
+      - name: Generate ECO simulation source
+        script: |
+          bash ios/scripts/gen_eco.sh
+      - name: Generate Xcode project with XcodeGen
+        script: |
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd ios
+          xcodegen generate
+      - name: Apply Codemagic provisioning profiles
+        script: |
+          xcode-project use-profiles --project "$XCODE_PROJECT"
+      - name: Increment build number
+        script: |
+          cd ios
+          if [ -n "$APP_STORE_APPLE_ID" ]; then
+            LATEST_BUILD=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          else
+            LATEST_BUILD=0
+          fi
+          if ! [[ "$LATEST_BUILD" =~ ^[0-9]+$ ]] || [ "$LATEST_BUILD" -lt 1 ]; then
+            NEXT_BUILD=$(( ${PROJECT_BUILD_NUMBER:-10} + 10 ))
+          else
+            NEXT_BUILD=$((LATEST_BUILD + 1))
+          fi
+          echo "Setting iOS CFBundleVersion to $NEXT_BUILD (latest=$LATEST_BUILD, project_build=${PROJECT_BUILD_NUMBER:-0})"
+          agvtool new-version -all "$NEXT_BUILD"
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false
+
+  ios-sync-metadata:
+    name: Rev Lab iOS App Store Metadata & Screenshots
+    max_build_duration: 15
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: tapps_asc
+    scripts:
+      - name: Sync App Store Connect metadata and screenshots
+        script: |
+          pip3 install --quiet PyJWT cryptography requests
+          cd ios
+          python3 scripts/sync_asc_metadata.py fun.tapps.revlab IOS
