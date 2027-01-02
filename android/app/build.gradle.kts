@@ -18,7 +18,7 @@ val keystoreProps = Properties().apply {
     }
 }
 
-val appVersionName = "0.2.0"
+val appVersionName = "0.2.1"
 
 android {
     namespace = "fun.tapps.revlab"
@@ -29,7 +29,7 @@ android {
         applicationId = "fun.tapps.revlab"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
+        versionCode = 7
         versionName = appVersionName
 
         ndk {
@@ -48,12 +48,12 @@ android {
         create("mobile") {
             dimension = "formFactor"
             minSdk = 26
-            versionCode = 6
+            versionCode = 7
         }
         create("automotive") {
             dimension = "formFactor"
             minSdk = 29
-            versionCode = 10006
+            versionCode = 10007
         }
     }
 
